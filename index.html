@@ -602,6 +602,27 @@ html.wait body::before,html.wait #fx,html.wait .wrap{visibility:hidden}
 .tot{margin-top:8px;padding:0 4px;font-size:.8rem;font-weight:600;line-height:1.35;color:var(--muted);text-align:center}
 .tot b{color:var(--fg);font-variant-numeric:tabular-nums}
 .tot span{display:block}
+/* Verlauf */
+.hvnav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 10px}
+.hvnav .sbtn{flex:none;width:44px;min-height:40px;margin:0;padding:0;font-size:1.3rem;line-height:1}
+.hvnav b{flex:1;min-width:0;font-size:1.02rem;text-align:center}
+.hvsum{display:flex;justify-content:space-between;align-items:flex-end;gap:8px}
+.hvsum>span:first-child{min-width:0}
+.hvsum .chips{flex:none;margin:0;flex-wrap:nowrap;gap:4px}
+.hvsum .chips button{min-height:32px;padding:0 11px;font-size:.85rem;letter-spacing:0}
+#hvc{min-height:240px}
+
+/* ================= Handy als Fernbedienung (Raspberry am Fernseher) ================= */
+#fernq{position:absolute;top:.2em;right:100%;margin-right:2.2em;display:flex;flex-direction:column;align-items:center;gap:.5em;z-index:5;pointer-events:none;color:#fff}
+#fernq .fqc{width:9em;height:9em;padding:.35em;border-radius:.9em;background:#fff;box-shadow:0 .2em .8em rgba(0,0,0,.35)}
+#fernq span{font-size:1.25em;font-weight:700;line-height:1.2;text-align:center;text-shadow:0 .1em .4em rgba(0,0,0,.5);opacity:.85}
+#fernbig{position:fixed;right:2vw;bottom:4vh;z-index:21;width:min(14vw,26vh);display:flex;flex-direction:column;align-items:center;text-align:center;
+color:#fff;font-family:Montserrat,"Helvetica Neue",Arial,sans-serif;pointer-events:none}
+#fernbig .fqc{width:100%;aspect-ratio:1;padding:4%;border-radius:1.4vmin;background:#fff;box-shadow:0 .4vmin 2vmin rgba(0,0,0,.5)}
+#fernbig b{display:block;margin-top:1.4vh;font-size:max(15px,1.9vmin)}
+#fernbig span{display:block;margin-top:.5vh;font-size:max(12px,1.5vmin);opacity:.75;line-height:1.3}
+.fqc svg{display:block;width:100%;height:100%}
+html[data-fern] .dsgn{padding-right:calc(min(14vw,26vh) + 4vw)}
 </style>
 </head>
 <body>
@@ -629,6 +650,8 @@ html.wait body::before,html.wait #fx,html.wait .wrap{visibility:hidden}
     <button type="button" class="pk" data-g="alles"><span class="pv gs"><b>7 Spiele</b><small>alles, auch der Fußball-Modus</small></span><strong>Alles an</strong><small>zum Ausprobieren</small><em></em></button>
   </div>
 </div></div>
+
+<div id="fernbig" hidden><div class="fqc" id="fernbc"></div><b>Mit dem Handy einstellen</b><span>Code scannen – das Handy wird zur Fernbedienung</span></div>
 
 <div class="splash" id="splash" aria-hidden="true" hidden>
   <div class="mark"><span class="glow"></span><span class="ring"></span><span class="ring r2"></span><img src="logo.png" alt=""></div>
@@ -754,7 +777,7 @@ html.wait body::before,html.wait #fx,html.wait .wrap{visibility:hidden}
 <div id="tv" aria-hidden="true">
  <div class="tvin" id="tvin">
   <div class="tvhead" id="tvhead"></div>
-  <div class="tvtime"><b id="tvtime">--:--</b></div>
+  <div class="tvtime"><div id="fernq" hidden><div class="fqc" id="fernqc"></div><span>Fernbedienung</span></div><b id="tvtime">--:--</b></div>
   <div class="tvlive"><i class="dot off" id="tvdot"></i><span id="tvlivet">Verbinde …</span></div>
   <div class="tvkeg">
    <div class="fill" id="tvfill">
@@ -804,6 +827,8 @@ html.wait body::before,html.wait #fx,html.wait .wrap{visibility:hidden}
 <script>
 var $=function(i){return document.getElementById(i)},Q=location.search||'';
 var demo=/[?&]demo=1(&|$)/.test(Q),T0=Date.now();
+// Raspberry am Fernseher: Adresse mit &fern=<Kennung>. Dann ist das Handy die Fernbedienung (Seite fern.html).
+var FERN=(/[?&]fern=([a-z0-9]{20})(&|$)/.exec(Q)||[])[1]||'',PICKS=FERN?30:8;
 // Seite hinter dem QR-Code des Tippspiels: Adresse mit ?tipp=1. Gaeste brauchen dafuer keinen Zugang.
 var tipMode=/[?&]tipp=1(&|$)/.test(Q)&&!demo;
 // In der Vorfuehrung (?demo=1) laeuft die Zeit 60-mal schneller, damit man die Statistik wandern sieht
@@ -1116,12 +1141,13 @@ h+=row('s6','Ton',j.beep?'an, Stufe '+j.vol:'aus')+row('s7','Glasgröße',gfmt(j
 h+=row('s9','PIN ändern','')+row('s10','Bild korrigieren','')+row('s11','Anzeige drehen','');
 if(j.fw>=7)h+=row('s12','Design am Display der Waage',DNW[j.design]||'');
 if(hasTotal(j))h+=row('s13','Gesamtverbrauch',fmtT(j.total_l)+' L');
+if(j.fw>=9||demo)h+=row('s14','Verlauf','Abend bis Jahr');
 h+='<p class="sp m">WLAN wechseln und Touch einrichten geht nur direkt am Display der Waage.</p>';
 sheet('Einstellungen',h);if(ok)note('',ok);
 on('s0',function(){tareFlow(0)});on('s1',function(){tareFlow(1)});on('s2',function(){tareFlow(2)});on('s3',function(){zapfFlow(1)});
 on('s4',zeroFlow);on('s5',function(){calFlow(1)});on('s6',soundView);on('s7',glassView);on('s8',brightView);on('s9',pinFlow);
 on('s10',function(){run('cmode',{},true,function(){note('','Die Anzeige zeigt jetzt die nächste Bildvariante.')})});
-on('s11',function(){run('rot',{},true,function(){note('','Die Anzeige ist gedreht.')})});if($('s12'))on('s12',designView);if($('s13'))on('s13',function(){totalView('')})}
+on('s11',function(){run('rot',{},true,function(){note('','Die Anzeige ist gedreht.')})});if($('s12'))on('s12',designView);if($('s13'))on('s13',function(){totalView('')});if($('s14'))on('s14',function(){HV.off=0;histView()})}
 // Gesamtverbrauch: Stand, Beginn, auf 0 setzen (mit Rueckfrage). Die Waage zaehlt selbst; das Handy schickt nur den Befehl.
 function totalView(ok){var j=S||{};
 sheet('Gesamtverbrauch','<div class="sbig">Bisher<b id="tvl">'+fmtT(j.total_l)+' L</b></div>'
@@ -1483,14 +1509,14 @@ var waitFirst=false;
 function waitEnd(){waitFirst=false;var e=document.documentElement;e.className=e.className.split(' wait').join('')}
 function fixedDesign(){var m=SIM||ME;return m&&THEMES[m.design]?m.design:''}
 function themeWant(tv){return fixedDesign()||(tv?tvTheme:'verein')}
-function openPick(auto){var saved=null,ps=$('dsgn').querySelectorAll('.pk'),i,cur=null,left=8;
+function openPick(auto){var saved=null,ps=$('dsgn').querySelectorAll('.pk'),i,cur=null,left=PICKS;
 try{saved=localStorage.getItem(TKEY)}catch(e){}
 for(i=0;i<ps.length;i++){ps[i].className='pk';ps[i].lastChild.style.width='0';if(ps[i].getAttribute('data-t')===saved)cur=ps[i]}
 $('dsgn').hidden=false;dsFit();clearInterval(pickT);
 $('dsgnp').textContent='Die Auswahl gilt für dieses Gerät. Du kannst sie später über „Design“ ändern.';
 try{(cur||ps[0]).focus()}catch(e){}
 if(auto&&cur){cur.className='pk cur';
-var say=function(){$('dsgnp').textContent='Startet in '+left+' Sekunden mit dem zuletzt gewählten Design. Tippe auf ein anderes, um zu wechseln.';cur.lastChild.style.width=((8-left+1)/8*100)+'%'};
+var say=function(){$('dsgnp').textContent='Startet in '+left+' Sekunden mit dem zuletzt gewählten Design. Tippe auf ein anderes, um zu wechseln.';cur.lastChild.style.width=((PICKS-left+1)/PICKS*100)+'%'};
 setTimeout(say,30);pickT=setInterval(function(){if(--left<=0){choose(saved)}else say()},1000)}}
 function choose(t){clearInterval(pickT);try{localStorage.setItem(TKEY,t)}catch(e){}
 var first=!$('dsgn').hidden;tvTheme=THEMES[t]?t:'verein';setTheme(themeWant(tvOn()));$('dsgn').hidden=true;tvPoke();
@@ -1803,14 +1829,14 @@ $('games').onclick=gameOpen;
 
 // ---------- Auswahl der Spiele beim Start der TV-Ansicht (nur wenn dieses Geraet Admin ist) ----------
 var gselT=0;
-function openGsel(auto){var ps=$('gsel').querySelectorAll('.pk'),i,cur=null,left=8;
+function openGsel(auto){var ps=$('gsel').querySelectorAll('.pk'),i,cur=null,left=PICKS;
 if(auto&&!TPL[G.tpl])return;                                   // eigene Einstellungen: nicht nachfragen
 if(auto&&!$('splash').hidden){gselSplash=true;$('splash').hidden=true}   // das Startbild kommt nach der Auswahl
 for(i=0;i<ps.length;i++){ps[i].className='pk';ps[i].lastChild.style.width='0';if(ps[i].getAttribute('data-g')===G.tpl)cur=ps[i]}
 $('gsel').hidden=false;dsFit();clearInterval(gselT);
 $('gselp').textContent=gErr==='401'?'Die Datenbank kennt die Spiele noch nicht. Bitte in Firebase die neuen Regeln einfügen (regeln.json aus dem Paket zu Etappe 3).':'Die einzelnen Werte stellst du am Handy unter „Spiele“ ein, auch während der Feier.';
 try{(cur||ps[0]).focus()}catch(e){}
-if(auto&&cur){cur.className='pk cur';var say=function(){$('gselp').textContent='Startet in '+left+' Sekunden mit der letzten Auswahl.';cur.lastChild.style.width=((8-left+1)/8*100)+'%'};
+if(auto&&cur){cur.className='pk cur';var say=function(){$('gselp').textContent='Startet in '+left+' Sekunden mit der letzten Auswahl.';cur.lastChild.style.width=((PICKS-left+1)/PICKS*100)+'%'};
 setTimeout(say,30);gselT=setInterval(function(){if(--left<=0)closeGsel();else say()},1000)}}
 function closeGsel(){clearInterval(gselT);if($('gsel').hidden)return;$('gsel').hidden=true;tvPoke();if(gselSplash){gselSplash=false;if(theme==='verein'&&tvOn())splash()}}
 var gselSplash=false,gselDue=true;
@@ -1825,6 +1851,31 @@ function adminTvStart(){if(!gselDue||!tvOn()||!can(3)||SIM||!$('dsgn').hidden)re
 gLoad().then(function(){if(tvOn()&&can(3)&&!SIM&&$('dsgn').hidden&&(gReady||demo))openGsel(true)})}
 // Das Spielfeld jede Sekunde neu zeichnen (die Uhr der Runde laeuft sichtbar)
 setInterval(function(){if(tvOn()&&S&&gReady&&(cfg||demo)&&!document.hidden)GAME.widget(now(),S)},1000);
+// ---------- Handy als Fernbedienung ----------
+// Das Handy schreibt Befehle nach fern/<Kennung>/cmd, der Fernseher meldet seinen Stand nach fern/<Kennung>/tv.
+// Pfeiltasten, OK, Zurueck und Menue erledigt der Raspberry selbst; hier geht es um Design, Spiele und "Los".
+var fernN=null,fernLast='',fernLastT=0,fernBusy=false;
+function fernUrl(){return location.href.split('#')[0].split('?')[0].replace(/[^\/]*$/,'')+'fern.html#'+FERN}
+function fernScr(){return !$('gate').hidden?'gate':!$('dsgn').hidden?'design':!$('gsel').hidden?'games':'tv'}
+function fernShow(){if(!FERN)return;var on=tvOn()&&$('gate').hidden&&$('splash').hidden,pick=on&&(!$('dsgn').hidden||!$('gsel').hidden);
+$('fernq').hidden=!on||pick;$('fernbig').hidden=!pick}
+function fernStill(){clearInterval(pickT);clearInterval(gselT);var i,a=document.querySelectorAll('#dsgn .pk em,#gsel .pk em');for(i=0;i<a.length;i++)a[i].style.width='0';
+$('dsgnp').textContent=$('gselp').textContent='Wähle am Handy – oder mit den Pfeiltasten und OK.'}
+function fernDo(k,v){
+if(k==='hi'){if(!$('dsgn').hidden||!$('gsel').hidden)fernStill()}
+else if(k==='design'){if(THEMES[v]&&!fixedDesign())choose(v)}
+else if(k==='games'){if(TPL[v]&&can(3)&&!SIM){setTpl(v);gselDue=false;closeGsel()}}
+else if(k==='go'){if(!$('dsgn').hidden){var t=null;try{t=localStorage.getItem(TKEY)}catch(e){}gselDue=false;choose(THEMES[t]?t:'verein')}closeGsel()}
+fernLastT=0}
+function fernTick(){if(!FERN||demo||!cfg||!tvOn()||fernBusy)return;fernBusy=true;
+dget('fern/'+FERN+'/cmd').then(function(c){
+if(c&&typeof c.n==='number'){if(fernN===null)fernN=c.n;else if(c.n!==fernN){fernN=c.n;fernDo(String(c.k||''),String(c.v||''))}}
+else if(fernN===null)fernN=0;
+var st={scr:fernScr(),d:String(fixedDesign()||tvTheme).slice(0,12),fx:!!fixedDesign(),g:String(G.tpl||'').slice(0,12),ga:!!(can(3)&&!SIM&&gReady)},js=JSON.stringify(st);
+if(js===fernLast&&Date.now()-fernLastT<25000)return;
+st.t={'.sv':'timestamp'};return dput('fern/'+FERN+'/tv',st).then(function(){fernLast=js;fernLastT=Date.now()})})
+.catch(function(){}).then(function(){fernBusy=false})}
+if(FERN){document.documentElement.setAttribute('data-fern','1');$('fernqc').innerHTML=$('fernbc').innerHTML=qrSvg(fernUrl());setInterval(fernShow,400);setInterval(fernTick,1200)}
 // Vorfuehrung (?demo=1): mit der Vorlage "Vereinsfest", nichts wird gespeichert
 if(demo){gReady=true;setTpl('fest');G.ziel.n=5;GREC.h=14}
 
@@ -1853,10 +1904,103 @@ $('tipp').textContent='Du kannst deinen Tipp ändern, solange die Annahme offen 
 function(e){$('tipgo').disabled=false;if(e&&e.message==='401'){tipInfo=null;tipShow('Die Annahme ist inzwischen geschlossen.')}else{$('tiperr').textContent='Das hat nicht geklappt. Bitte das Internet prüfen.';$('tiperr').hidden=false}})};
 $('tipre').onclick=tipBoot;
 
+// ---------- Verlauf (nur Admins, ab fw 9) ----------
+// Die Waage meldet jede Stunde ihren Zaehlerstand (log/h<Stunde seit 1970> = Liter seit Beginn). Wie viel in einer Stunde
+// gezapft wurde, ist der Unterschied zum vorigen Stand. Ein Tag geht hier von 6 Uhr bis 6 Uhr, damit ein Abend ueber
+// Mitternacht zusammenbleibt.
+var HV={mode:'abend',off:0,unit:'l'},HVM=[['abend','Abend'],['woche','Woche'],['monat','Monat'],['jahr','Jahr']],HVKEY='bierwaage.einheit';
+try{if(localStorage.getItem(HVKEY)==='gl')HV.unit='gl'}catch(e){}
+var WDL=['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'],WDK=['So','Mo','Di','Mi','Do','Fr','Sa'],
+MNL=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'],MNK=['J','F','M','A','M','J','J','A','S','O','N','D'],
+HVPEAK={verein:'#e8a316',vtk:'#ffb62e',party:'#ffd60a',edel:'#f4f1e8',brau:'#f4f1e8'};
+function z2(n){return(n<10?'0':'')+n}
+function pday(t){var d=new Date(t);if(d.getHours()<6)d=new Date(d.getFullYear(),d.getMonth(),d.getDate()-1,12);return new Date(d.getFullYear(),d.getMonth(),d.getDate(),6)}   // Tag (6 Uhr), zu dem t gehoert (Ortszeit)
+function addDays(d,n){return new Date(d.getFullYear(),d.getMonth(),d.getDate()+n,6)}
+function dayNo(d){return Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)}
+function hvRange(){var d=pday(Date.now()),a,b,m=HV.mode,o=HV.off;
+if(m==='abend'){a=addDays(d,o);b=addDays(a,1)}
+else if(m==='woche'){a=addDays(d,-((d.getDay()+6)%7)+7*o);b=addDays(a,7)}
+else if(m==='monat'){a=new Date(d.getFullYear(),d.getMonth()+o,1,6);b=new Date(a.getFullYear(),a.getMonth()+1,1,6)}
+else{a=new Date(d.getFullYear()+o,0,1,6);b=new Date(a.getFullYear()+1,0,1,6)}
+return{a:a,b:b,A:Math.floor(a.getTime()/36e5),B:Math.floor(b.getTime()/36e5)}}
+// Staende aus der Datenbank: alle im Zeitraum und der letzte davor (als Ausgangspunkt)
+function hvLoad(r){if(demo)return Promise.resolve(hvDemo(r.A,r.B));
+var q=function(s){return encodeURIComponent(JSON.stringify(s))};
+return Promise.all([dget('log','orderBy='+q('$key')+'&startAt='+q('h'+r.A)+'&endAt='+q('h'+(r.B-1))),
+dget('log','orderBy='+q('$key')+'&endAt='+q('h'+(r.A-1))+'&limitToLast=1')]).then(function(x){var o={},k;
+for(k in x[1]||{})o[k]=x[1][k];for(k in x[0]||{})o[k]=x[0][k];return o})}
+// Liter je Stunde aus den Zaehlerstaenden. Der allererste Stand ist nur der Ausgangspunkt.
+// Ist ein Stand viel kleiner als der vorige, hat die Waage neu angefangen zu zaehlen (z. B. Speicher geloescht);
+// etwas kleiner (Stromausfall kurz nach einer Meldung) zaehlt als nichts.
+function hvUse(o,A){var ks=[],k,u={},prev=null,i,h,v,d;
+for(k in o)if(/^h\d+$/.test(k)&&typeof o[k]==='number'&&o[k]>=0)ks.push(+k.slice(1));
+ks.sort(function(x,y){return x-y});
+for(i=0;i<ks.length;i++){h=ks[i];v=o['h'+h];d=prev===null?0:(v>=prev?v-prev:(v<prev/2?v:0));if(h>=A&&d>.004)u[h]=d;prev=v}
+return u}
+// Abend: so viele Balken wie die Nacht Stunden hat (23 oder 25 in der Nacht der Zeitumstellung)
+function hvBuckets(r,u){var m=HV.mode,n,b=[],h,i,t,dd,lab=[],x0=0,x1;
+if(m==='abend')n=r.B-r.A;else if(m==='woche')n=7;else if(m==='monat')n=new Date(r.a.getFullYear(),r.a.getMonth()+1,0).getDate();else n=12;
+for(i=0;i<n;i++)b.push(0);
+for(h in u){t=h*36e5;if(m==='abend')i=+h-r.A;else{dd=pday(t);if(m==='woche')i=dayNo(dd)-dayNo(r.a);else if(m==='monat')i=dd.getDate()-1;else i=dd.getMonth()}
+if(i>=0&&i<n)b[i]+=u[h]}
+for(i=0;i<n;i++){if(m==='abend')lab.push(String(new Date((r.A+i)*36e5).getHours()));else if(m==='woche')lab.push(WDK[(i+1)%7]);
+else if(m==='monat')lab.push(i===0||(i+1)%5===0?String(i+1):'');else lab.push(MNK[i])}
+x1=n-1;
+if(m==='abend'){var f=-1,l=-1;for(i=0;i<n;i++)if(b[i]>0){if(f<0)f=i;l=i}
+if(f<0){x0=11;x1=19}else{x0=Math.max(0,f-1);x1=Math.min(n-1,l+1);while(x1-x0<7){if(x0>0)x0--;if(x1-x0<7&&x1<n-1)x1++}}}
+return{v:b.slice(x0,x1+1),lab:lab.slice(x0,x1+1),x0:x0}}
+function hvNum(x,gl,axis){if(gl||x>=100||axis)return String(Math.round(x)).replace(/\B(?=(\d{3})+(?!\d))/g,'.');return fmt(x,1)}
+function hvChart(v,lab){var gl=HV.unit==='gl',g=S&&S.glass_l>0?S.glass_l:.5,vals=v.map(function(x){return gl?x/g:x}),mx=0,i,top,st=[1,2,2.5,5,10,20,25,50,100,200,250,500,1000,2000,2500,5000],W=340,H=200,L=40,T=16,B=24,n=vals.length,bw,s,pi=-1,y,h,x,pk=HVPEAK[theme]||'#e8a316';
+for(i=0;i<n;i++)if(vals[i]>mx){mx=vals[i];pi=i}
+top=4;for(i=0;i<st.length;i++)if(st[i]*4>=mx){top=st[i]*4;break}
+bw=(W-L-6)/n;s='<svg viewBox="0 0 '+W+' '+(H+T+B)+'" role="img" aria-label="Balkendiagramm" style="width:100%;display:block;font:600 11px system-ui,sans-serif">';
+for(i=0;i<=4;i++){y=T+H-H*i/4;s+='<line x1="'+L+'" x2="'+W+'" y1="'+y+'" y2="'+y+'" style="stroke:var(--inline)"/><text x="'+(L-6)+'" y="'+(y+4)+'" text-anchor="end" style="fill:var(--muted)">'+hvNum(top*i/4,gl,1)+'</text>'}
+for(i=0;i<n;i++){h=vals[i]/top*H;x=L+3+i*bw;
+if(h>0)s+='<rect x="'+(x+bw*.14).toFixed(1)+'" y="'+(T+H-Math.max(h,1.5)).toFixed(1)+'" width="'+(bw*.72).toFixed(1)+'" height="'+Math.max(h,1.5).toFixed(1)+'" rx="'+Math.min(5,bw*.2).toFixed(1)+'" style="fill:'+(i===pi?pk:'var(--acc)')+'"/>';
+if(vals[i]>0&&n<=14)s+='<text x="'+(x+bw/2).toFixed(1)+'" y="'+(T+H-h-5).toFixed(1)+'" text-anchor="middle" style="fill:var(--fg)'+(n>10?';font-size:10px':'')+'">'+hvNum(vals[i],gl,HV.mode==='jahr')+'</text>';
+s+='<text x="'+(x+bw/2).toFixed(1)+'" y="'+(T+H+16)+'" text-anchor="middle" style="fill:var(--muted)">'+lab[i]+'</text>'}
+return{svg:s+'</svg>',pi:pi,sum:vals.reduce(function(p,c){return p+c},0)}}
+function hvTitle(r){var a=r.a,e=addDays(r.b,-1),m=HV.mode;
+if(m==='abend')return WDL[a.getDay()]+', '+z2(a.getDate())+'.'+z2(a.getMonth()+1)+'.'+a.getFullYear();
+if(m==='woche')return z2(a.getDate())+'.'+(a.getMonth()!==e.getMonth()?z2(a.getMonth()+1)+'.':'')+' – '+z2(e.getDate())+'.'+z2(e.getMonth()+1)+'.'+e.getFullYear();
+if(m==='monat')return MNL[a.getMonth()]+' '+a.getFullYear();return String(a.getFullYear())}
+function histView(){var r=hvRange(),h='<div class="chips" id="hvm" style="margin-bottom:10px">',i,g;
+for(i=0;i<HVM.length;i++)h+='<button type="button" data-m="'+HVM[i][0]+'"'+(HV.mode===HVM[i][0]?' class="on"':'')+'>'+HVM[i][1]+'</button>';
+h+='</div><div class="hvnav"><button type="button" class="sbtn sec" id="hvp" aria-label="früher">‹</button><b id="hvt">'+hvTitle(r)+'</b><button type="button" class="sbtn sec" id="hvn" aria-label="später"'+(HV.off>=0?' disabled':'')+'>›</button></div>'
++'<div class="sbig hvsum"><span><span id="hvst">Gezapft</span><b id="hvs">…</b></span><span class="chips" id="hvu"><button type="button" data-u="l"'+(HV.unit==='l'?' class="on"':'')+'>Liter</button><button type="button" data-u="gl"'+(HV.unit==='gl'?' class="on"':'')+'>Gläser</button></span></div>'
++'<div id="hvc"><p class="sp m" style="text-align:center;padding:60px 0">Lade …</p></div><p class="sp m" id="hvi" style="text-align:center;margin:2px 0 10px"></p>'
++'<p class="sp m">Die Waage meldet jede Stunde, wie viel gezapft wurde. Ein Tag geht hier von 6 bis 6 Uhr, damit ein Abend über Mitternacht zusammenbleibt.</p>';
+sheet('Verlauf',h,home);g=gen;$('hvn').disabled=HV.off>=0;
+$('ovc').onclick=function(e){var b=e.target,v;if(!b.getAttribute||!$('hvm'))return;
+if((v=b.getAttribute('data-m'))&&v!==HV.mode){HV.mode=v;HV.off=0;histView()}
+else if((v=b.getAttribute('data-u'))&&v!==HV.unit){HV.unit=v;try{localStorage.setItem(HVKEY,v)}catch(x){}histView()}
+else if(b.id==='hvp'){HV.off--;histView()}else if(b.id==='hvn'&&HV.off<0){HV.off++;histView()}};
+hvLoad(r).then(function(o){if(g!==gen)return;var u=hvUse(o,r.A),bk=hvBuckets(r,u),c=hvChart(bk.v,bk.lab),gl=HV.unit==='gl',m=HV.mode,pk='',fi=-1,la=-1,t,ab,y=r.a.getFullYear();
+for(i=0;i<bk.v.length;i++)if(bk.v[i]>0){if(fi<0)fi=i;la=i}
+if(m==='abend')$('hvst').textContent=fi<0?'Gezapft an diesem Abend':'Gezapft '+bk.lab[fi]+' bis '+((+bk.lab[la]+1)%24)+' Uhr';
+else $('hvst').textContent='Gezapft '+({woche:'in dieser Woche',monat:'im '+MNL[r.a.getMonth()],jahr:'im Jahr '+y})[m];
+$('hvs').textContent=hvNum(c.sum,gl)+(gl?' Gläser':' L');
+$('hvc').innerHTML=c.svg;
+if(c.pi>=0){i=c.pi;if(m==='abend'){t=+bk.lab[i];pk=t+' bis '+((t+1)%24)+' Uhr'}else if(m==='woche')pk=WDL[(bk.x0+i+1)%7];
+else if(m==='monat'){ab=new Date(r.a.getFullYear(),r.a.getMonth(),i+1);pk=WDL[ab.getDay()]+', '+(i+1)+'.'+(r.a.getMonth()+1)+'.'}else pk=MNL[i]}
+$('hvi').textContent=(gl?'Gläser à '+fmt(S&&S.glass_l>0?S.glass_l:.5,Math.round((S&&S.glass_l>0?S.glass_l:.5)*100)%10?2:1)+' L':'Liter')+' je '+({abend:'Stunde',woche:'Tag',monat:'Tag',jahr:'Monat'})[m]
++(c.pi>=0?' · meiste Bier: '+pk+' (hervorgehoben)':' · in diesem Zeitraum wurde nichts gezapft')},
+function(e){if(g!==gen)return;$('hvs').textContent='–';$('hvc').innerHTML='';
+note(e&&e.message==='401'?'Die Datenbank kennt den Verlauf noch nicht. Bitte in Firebase die neuen Regeln einfügen (regeln.json aus dem Paket).':'Keine Verbindung. Bitte das Internet prüfen.','')})}
+// Vorfuehrung: ein Jahr mit Festen am Wochenende, ausgedacht und immer gleich
+var HVD=null;
+function hvDemo(A,B){if(!HVD){HVD={};var now=Math.floor(Date.now()/36e5),odo=0,h,t,pd,dn,w,lv={},seed=7,P={17:1.5,18:4,19:9.5,20:13,21:15.5,22:16.5,23:10,0:5,1:1.5},
+rnd=function(){seed=(seed*1103515245+12345)%2147483648;return seed/2147483648};
+for(h=now-400*24;h<=now;h++){t=h*36e5;pd=pday(t);dn=dayNo(pd);w=pd.getDay();
+if(lv[dn]===undefined){var r=rnd(),sm=.7+.5*Math.sin((pd.getMonth()-3)/12*2*Math.PI);
+lv[dn]=(w===6?(r<.75?.6+r*.6:0):w===5?(r<.5?.3+r*.6:0):(r<.12?.1+r*.3:0))*sm}
+odo+=Math.round((P[new Date(t).getHours()]||0)*lv[dn]*10)/10;HVD['h'+h]=Math.round(odo*100)/100}}
+var o={},k;for(k in HVD){var n=+k.slice(1);if(n>=A-1&&n<B)o[k]=HVD[k]}return o}
+
 // ---------- Neue Fassung der Seite von selbst laden ----------
 // Handys und Fernseher halten eine alte Seite sonst noch eine Weile im Zwischenspeicher fest. Die Seite fragt deshalb
 // beim Start (und danach alle 30 Minuten) am Zwischenspeicher vorbei nach, ob es eine neuere Fassung gibt, und laedt sie.
-var VER='e4.202610200722';
+var VER='e6.202612101200';
 function verCheck(){if(demo||!/^https?:/.test(location.protocol))return;
 fetch(location.pathname+'?frisch='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){
 var m=/var VER='([A-Za-z0-9._-]+)'/.exec(t);if(!m||m[1]===VER)return;

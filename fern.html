@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#20317f">
+<title>Bierwaage-TV · Fernbedienung</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:#eef1f8;color:#141a3a;padding-bottom:env(safe-area-inset-bottom)}
+header{background:linear-gradient(135deg,#2a44b8,#141f5c);color:#fff;padding:18px 18px 20px;padding-top:max(18px,env(safe-area-inset-top))}
+header h1{margin:0;font-size:21px;display:flex;align-items:center;gap:8px}
+header p{margin:4px 0 0;font-size:14px;opacity:.85;display:flex;align-items:center;gap:7px}
+.dot{width:9px;height:9px;border-radius:50%;background:#9aa3b8;display:inline-block}
+.dot.on{background:#3ddc84;box-shadow:0 0 0 3px rgba(61,220,132,.25)}.dot.off{background:#ff6b5b}
+main{max-width:520px;margin:0 auto;padding:14px}
+.warn{background:#fff4e5;color:#8a4b00;border-radius:12px;padding:12px 14px;margin-bottom:14px;font-size:15px;line-height:1.4}
+.err{background:#fdecea;color:#a31515;border-radius:12px;padding:14px;font-size:16px;line-height:1.45}
+.wait{background:#20317f;color:#fff;border-radius:14px;padding:14px 16px;margin-bottom:14px}
+.wait b{display:block;font-size:17px}.wait span{display:block;font-size:14px;opacity:.85;margin-top:3px}
+.wait button{margin-top:12px;width:100%;border:0;border-radius:10px;padding:13px;font:inherit;font-weight:700;font-size:17px;background:#ffc531;color:#141a3a}
+h2{font-size:15px;text-transform:uppercase;letter-spacing:.06em;color:#5b6475;margin:20px 4px 10px}
+.note{font-size:13px;color:#5b6475;margin:-4px 4px 10px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.th{position:relative;border:0;padding:0;border-radius:14px;overflow:hidden;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.1);text-align:left;font:inherit;color:inherit;cursor:pointer}
+.th .pv{height:62px;display:flex;align-items:flex-end;justify-content:flex-end;padding:8px;color:#fff;font-weight:800;font-size:18px}
+.th strong{display:block;padding:8px 10px 10px;font-size:14px;line-height:1.25}
+.th.cur{box-shadow:0 0 0 3px #2a44b8}
+.th.cur::after,.gm.cur::after{content:"✓";position:absolute;top:6px;left:8px;width:24px;height:24px;border-radius:50%;background:#2a44b8;color:#fff;font-size:15px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.th.wide{grid-column:1/-1}
+.gm{position:relative;display:flex;align-items:center;gap:12px;width:100%;border:0;background:#fff;border-radius:14px;padding:13px 14px 13px 44px;margin-bottom:9px;box-shadow:0 1px 3px rgba(0,0,0,.1);font:inherit;color:inherit;text-align:left;cursor:pointer}
+.gm.cur{box-shadow:0 0 0 3px #2a44b8}.gm.cur::after{top:50%;margin-top:-12px;left:11px}
+.gm b{display:block;font-size:16px}.gm small{display:block;font-size:13px;color:#5b6475;margin-top:2px}
+.gm i{margin-left:auto;font-style:normal;font-weight:800;color:#2a44b8;white-space:nowrap;font-size:14px}
+button:disabled{opacity:.45;cursor:default}
+.pad{position:relative;width:min(78vw,290px);aspect-ratio:1;margin:6px auto 0;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.pad button{position:absolute;border:0;background:transparent;font-size:30px;color:#2a44b8;cursor:pointer;border-radius:16px}
+.pad button:active,.keys button:active{background:#e3e8fb}
+.pad .u{top:3%;left:33%;width:34%;height:28%}.pad .d{bottom:3%;left:33%;width:34%;height:28%}
+.pad .l{left:3%;top:33%;width:28%;height:34%}.pad .r{right:3%;top:33%;width:28%;height:34%}
+.pad .ok{top:31%;left:31%;width:38%;height:38%;border-radius:50%;background:#2a44b8;color:#fff;font-size:22px;font-weight:800}
+.pad .ok:active{background:#1c2f86}
+.keys{display:flex;gap:10px;margin:16px 0 8px}
+.keys button{flex:1;border:0;background:#fff;border-radius:14px;padding:14px;font:inherit;font-size:16px;font-weight:700;color:#141a3a;box-shadow:0 1px 3px rgba(0,0,0,.1);cursor:pointer}
+footer{text-align:center;font-size:12px;color:#8a92a6;padding:18px 10px 26px}
+</style>
+</head>
+<body>
+<header><h1>📺 Bierwaage-TV</h1><p><span class="dot" id="dot"></span><span id="stat">Verbinde …</span></p></header>
+<main id="m">
+<div class="warn" id="warn" hidden></div>
+<div class="wait" id="wait" hidden><b id="waitb">Der Fernseher wartet auf deine Auswahl</b><span id="waits"></span><button type="button" id="go">Los geht's</button></div>
+
+<h2>Stil</h2>
+<div class="note" id="thn" hidden>Das Design ist für diesen Fernseher fest eingestellt.</div>
+<div class="grid" id="ths"></div>
+
+<h2>Spiele für heute</h2>
+<div class="note" id="gmn" hidden></div>
+<div id="gms"></div>
+
+<h2>Steuerung</h2>
+<div class="pad">
+ <button type="button" class="u" data-k="up" aria-label="hoch">▲</button>
+ <button type="button" class="l" data-k="left" aria-label="links">◀</button>
+ <button type="button" class="ok" data-k="ok">OK</button>
+ <button type="button" class="r" data-k="right" aria-label="rechts">▶</button>
+ <button type="button" class="d" data-k="down" aria-label="runter">▼</button>
+</div>
+<div class="keys"><button type="button" data-k="back">↩ Zurück</button><button type="button" data-k="menu">☰ Menü</button></div>
+</main>
+<footer>Sportverein Blau Weiß Etteln 1923 e.V. · Bierwaage</footer>
+
+<script src="konfig.js"></script>
+<script>
+var $=function(i){return document.getElementById(i)};
+var KONF=window.BW_KONFIG||null,ID=(/^#([a-z0-9]{20})$/.exec(location.hash||'')||[])[1]||'';
+var IDT=(KONF&&KONF.idt)||'https://identitytoolkit.googleapis.com/v1/accounts:signUp',STS=(KONF&&KONF.sts)||'https://securetoken.googleapis.com/v1/token';
+var THEMES=[['verein','Sportverein','linear-gradient(135deg,#2a44b8,#141f5c)'],['party','Party','linear-gradient(135deg,#ff3d8b,#7b2ff7 55%,#ffc531)'],
+ ['edel','Edel','linear-gradient(135deg,#3a3d44,#1d1f24);box-shadow:inset 0 -3px 0 #c9a54a'],['brau','Brauhaus','linear-gradient(135deg,#2f3a33,#1c2420 60%,#7a4a24)'],
+ ['vtk','Veranstaltungstechnik Koch','radial-gradient(circle at 25% 0,#7495f2 0,transparent 45%),radial-gradient(circle at 75% 0,#ffd23f 0,transparent 40%),#06070a']];
+var GAMES=[['stat','Nur Statistik','ruhige Anzeige ohne Spiele','0 Spiele'],['ruhig','Ruhiger Abend','Zapf-Ticker und Jubiläumsbier','2 Spiele'],
+ ['fest','Vereinsfest','die volle Runde für einen langen Abend','6 Spiele'],['alles','Alles an','alle Spiele, auch der Fußball-Modus','7 Spiele']];
+var AKEY='bierwaage.geraet',AU={uid:null,rt:null,tok:null,exp:0},auP=null,ST={},seen={t:0,at:0},pend={},queue=[],sending=false,seq=0;
+try{var a=JSON.parse(localStorage.getItem(AKEY)||'null');if(a&&typeof a.rt==='string'&&typeof a.uid==='string'){AU.uid=a.uid;AU.rt=a.rt}}catch(e){}
+
+function fail(t){$('m').innerHTML='<div class="err">'+t+'</div>'}
+function auPost(u,body,type){return fetch(u+'?key='+encodeURIComponent(KONF.key),{method:'POST',headers:{'Content-Type':type},body:body}).then(function(r){
+ return r.json().then(function(j){return j},function(){return null}).then(function(j){if(!r.ok||!j)throw new Error('auth');return j})})}
+function save(){try{localStorage.setItem(AKEY,JSON.stringify({uid:AU.uid,rt:AU.rt}))}catch(e){}}
+function signUp(){return auPost(IDT,'{"returnSecureToken":true}','application/json').then(function(j){AU.tok=j.idToken;AU.rt=j.refreshToken;AU.uid=j.localId;AU.exp=Date.now()+(+j.expiresIn||3600)*1000;save()})}
+function token(force){if(!force&&AU.tok&&Date.now()<AU.exp-300000)return Promise.resolve(AU.tok);if(auP)return auP;
+ var p=AU.rt?auPost(STS,'grant_type=refresh_token&refresh_token='+encodeURIComponent(AU.rt),'application/x-www-form-urlencoded').then(function(j){
+  AU.tok=j.id_token;if(j.refresh_token)AU.rt=j.refresh_token;AU.uid=j.user_id||AU.uid;AU.exp=Date.now()+(+j.expires_in||3600)*1000;save()},function(){AU.rt=null;return signUp()}):signUp();
+ auP=p.then(function(){auP=null;return AU.tok},function(e){auP=null;throw e});return auP}
+function url(p){return KONF.url.replace(/\/+$/,'')+'/bierwaage/'+encodeURIComponent(KONF.code)+'/fern/'+ID+(p?'/'+p:'')+'.json?auth='+encodeURIComponent(AU.tok)}
+function req(p,opt){return token().then(function(){return fetch(url(p),opt)}).then(function(r){
+ if(r.status===401||r.status===403)return token(true).then(function(){return fetch(url(p),opt)});return r}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})}
+
+// Befehle der Reihe nach senden, damit schnelle Tastendruecke nicht durcheinander kommen
+function send(k,v){if(navigator.vibrate)try{navigator.vibrate(12)}catch(e){}
+ var c={n:Date.now()*1000+(seq++%1000),k:k,t:{'.sv':'timestamp'}};if(v)c.v=v;queue.push(c);pump()}
+function pump(){if(sending||!queue.length)return;sending=true;var c=queue.shift();
+ req('cmd',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(c)}).then(function(){},function(){
+  $('warn').textContent='Befehl konnte nicht gesendet werden. Hat dein Handy Internet?';$('warn').hidden=false}).then(function(){sending=false;pump()})}
+
+function draw(){var tv=ST.tv||{},i,h,t,cur=pend.d&&Date.now()-pend.dt<6000?pend.d:tv.d,cg=pend.g&&Date.now()-pend.gt<6000?pend.g:tv.g;
+ h='';for(i=0;i<THEMES.length;i++){t=THEMES[i];h+='<button type="button" class="th'+(t[0]===cur?' cur':'')+(i===4?' wide':'')+'" data-t="'+t[0]+'"'+(tv.fx?' disabled':'')+
+  '><span class="pv" style="background:'+t[2]+'">0,5 L</span><strong>'+t[1]+'</strong></button>'}
+ $('ths').innerHTML=h;$('thn').hidden=!tv.fx;
+ var ga=tv.ga!==false;h='';for(i=0;i<GAMES.length;i++){t=GAMES[i];h+='<button type="button" class="gm'+(t[0]===cg?' cur':'')+'" data-g="'+t[0]+'"'+(ga?'':' disabled')+
+  '><span><b>'+t[1]+'</b><small>'+t[2]+'</small></span><i>'+t[3]+'</i></button>'}
+ $('gms').innerHTML=h;
+ var known=false;for(i=0;i<GAMES.length;i++)if(GAMES[i][0]===cg)known=true;
+ $('gmn').textContent=!ga?'Die Spiele kann nur ein Fernseher umstellen, der als Admin gekoppelt ist.':(cg&&!known?'Gerade gelten eigene Einstellungen aus der App.':'');$('gmn').hidden=!$('gmn').textContent;
+ var w=tv.scr==='design'||tv.scr==='games';$('wait').hidden=!w||!online();
+ $('waits').textContent=tv.scr==='design'?'Schritt 1 von 2: Stil antippen. Danach kommen die Spiele.':'Schritt 2 von 2: Spiele antippen – dann startet die Bierwaage.';
+ var ths=$('ths').querySelectorAll('.th'),gms=$('gms').querySelectorAll('.gm');
+ for(i=0;i<ths.length;i++)ths[i].onclick=function(){var v=this.getAttribute('data-t');pend.d=v;pend.dt=Date.now();send('design',v);draw()};
+ for(i=0;i<gms.length;i++)gms[i].onclick=function(){var v=this.getAttribute('data-g');pend.g=v;pend.gt=Date.now();send('games',v);draw()}}
+function online(){return Date.now()-seen.at<75000}
+function status(){var on=online(),tv=ST.tv||{},pi=ST.pi||{};
+ $('dot').className='dot '+(seen.at?(on?'on':'off'):'');
+ $('stat').textContent=!seen.at&&!ST.ok?'Verbinde …':on?(pi.s&&pi.s!=='online'&&(!tv.t||pi.t>tv.t+40000)?'Fernseher verbunden · Menü/Einrichtung offen':'Fernseher verbunden'):'Fernseher nicht erreichbar';
+ if(ST.ok&&!on){$('warn').textContent='Der Fernseher meldet sich gerade nicht. Ist er eingeschaltet und mit dem Internet verbunden? Die Tasten funktionieren, sobald er wieder da ist.';$('warn').hidden=false}
+ else if(on&&/meldet sich/.test($('warn').textContent))$('warn').hidden=true}
+function poll(){req('',{cache:'no-store'}).then(function(d){d=d||{};ST={ok:true,tv:d.tv||{},pi:d.pi||{}};
+ var t=Math.max(+ST.tv.t||0,+ST.pi.t||0);
+ if(t!==seen.t){if(seen.t||t>Date.now()-75000)seen.at=Date.now();seen.t=t}
+ if(/Befehl/.test($('warn').textContent))$('warn').hidden=true;
+ draw();status()},function(){status()}).then(function(){setTimeout(poll,1500)})}
+
+if(!KONF||!KONF.url||!KONF.key||!KONF.code)fail('Die Seite ist noch nicht eingerichtet (konfig.js fehlt).');
+else if(!ID)fail('Dieser Link ist unvollständig. Scanne den kleinen QR-Code am Fernseher bitte noch einmal.');
+else{
+ var bs=document.querySelectorAll('[data-k]'),i;for(i=0;i<bs.length;i++)bs[i].onclick=function(){send(this.getAttribute('data-k'))};
+ $('go').onclick=function(){send('go')};
+ draw();send('hi');poll();
+ document.addEventListener('visibilitychange',function(){if(!document.hidden)send('hi')})}
+</script>
+</body>
+</html>
