@@ -32,6 +32,11 @@ h2{font-size:15px;text-transform:uppercase;letter-spacing:.06em;color:#5b6475;ma
 .gm{position:relative;display:flex;align-items:center;gap:12px;width:100%;border:0;background:#fff;border-radius:14px;padding:13px 14px 13px 44px;margin-bottom:9px;box-shadow:0 1px 3px rgba(0,0,0,.1);font:inherit;color:inherit;text-align:left;cursor:pointer}
 .gm.cur{box-shadow:0 0 0 3px #2a44b8}.gm.cur::after{top:50%;margin-top:-12px;left:11px}
 .gm b{display:block;font-size:16px}.gm small{display:block;font-size:13px;color:#5b6475;margin-top:2px}
+#own{background:#fff;border-radius:14px;padding:6px 14px 14px;margin:-2px 0 12px;box-shadow:0 0 0 3px #2a44b8}
+#own label{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid #eef0f5;cursor:pointer}
+#own label:last-of-type{border-bottom:0}#own input{width:24px;height:24px;flex:none;accent-color:#2a44b8}
+#own b{display:block;font-size:15px}#own small{display:block;font-size:12.5px;color:#5b6475;margin-top:2px}
+#owngo{width:100%;margin-top:8px;border:0;border-radius:12px;padding:14px;background:#2a44b8;color:#fff;font:inherit;font-size:16px;font-weight:800;cursor:pointer}
 .gm i{margin-left:auto;font-style:normal;font-weight:800;color:#2a44b8;white-space:nowrap;font-size:14px}
 button:disabled{opacity:.45;cursor:default}
 .pad{position:relative;width:min(78vw,290px);aspect-ratio:1;margin:6px auto 0;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.12)}
@@ -103,7 +108,12 @@ var THEMES=[['klar','Klar','linear-gradient(135deg,#fbfaf7,#e9e6df)',1],
  ['disco','Disco','radial-gradient(circle at 50% 0,#ff3d9a 0,transparent 55%),#170a26',0],
  ['party','Party','linear-gradient(135deg,#ff3d8b,#7b2ff7 55%,#ffc531)',0]];
 var GAMES=[['stat','Nur Statistik','ruhige Anzeige ohne Spiele','0 Spiele'],['ruhig','Ruhiger Abend','Zapf-Ticker und Jubiläumsbier','2 Spiele'],
- ['fest','Vereinsfest','die volle Runde für einen langen Abend','6 Spiele'],['alles','Alles an','alle Spiele, auch der Fußball-Modus','7 Spiele']];
+ ['fest','Vereinsfest','die volle Runde für einen langen Abend','6 Spiele'],['alles','Alles an','alle Spiele, auch der Fußball-Modus','7 Spiele'],['eigen','Eigene Auswahl','du tippst die Spiele einzeln an','']];
+var GL=[['ziel','Rundenziel','so viele Bier in dieser Zeit, sonst blinkt es rot'],['ticker','Zapf-Ticker','jedes Bier mit Nummer, Serien werden gefeiert'],
+ ['jub','Jubiläumsbier','große Feier bei runden Nummern'],['rekord','Rekordjagd','heute gegen den bisherigen Rekord'],
+ ['tipp','Tippspiel','Gäste tippen per QR-Code, wann das Fass leer ist'],['flaute','Flaute-Alarm','die Anzeige schläft ein, wenn nichts gezapft wird'],
+ ['fuss','Fußball-Modus','Durst gegen Uhr, jedes Bier ein Tor']];
+var TPLB={stat:'0000000',ruhig:'0110000',fest:'1111110',alles:'1111111'},OWN=null;
 var PV='',AKEY='bierwaage.geraet',AU={uid:null,rt:null,tok:null,exp:0},auP=null,ST={},seen={t:0,at:0},pend={},queue=[],sending=false,seq=0;
 try{var a=JSON.parse(localStorage.getItem(AKEY)||'null');if(a&&typeof a.rt==='string'&&typeof a.uid==='string'){AU.uid=a.uid;AU.rt=a.rt}}catch(e){}
 
@@ -131,10 +141,15 @@ function draw(){var tv=ST.tv||{},i,h,t,cur=pend.d&&Date.now()-pend.dt<6000?pend.
  h='';for(i=0;i<THEMES.length;i++){t=THEMES[i];h+='<button type="button" class="th'+(t[0]===cur?' cur':'')+(t[0]==='vtk'?' wide':'')+'" data-t="'+t[0]+'"'+(tv.fx?' disabled':'')+
   '><span class="pv" style="background:'+t[2]+(t[3]?';color:#1b1d22':'')+'">0,5 L</span><strong>'+t[1]+'</strong></button>'}
  $('ths').innerHTML=h;$('thn').hidden=!tv.fx;
- var ga=tv.ga!==false;h='';for(i=0;i<GAMES.length;i++){t=GAMES[i];h+='<button type="button" class="gm'+(t[0]===cg?' cur':'')+'" data-g="'+t[0]+'"'+(ga?'':' disabled')+
-  '><span><b>'+t[1]+'</b><small>'+t[2]+'</small></span><i>'+t[3]+'</i></button>'}
- $('gms').innerHTML=h;
- var known=false;for(i=0;i<GAMES.length;i++)if(GAMES[i][0]===cg)known=true;
+ var ga=tv.ga!==false,cb=/^c:[01]+$/.test(cg||'')?cg.slice(2):'',cgk=cb?'eigen':cg,j,nn;
+ if(OWN&&!ga)OWN=null;
+ h='';for(i=0;i<GAMES.length;i++){t=GAMES[i];nn=t[3];if(t[0]==='eigen'&&cb){nn=0;for(j=0;j<cb.length;j++)if(cb.charAt(j)==='1')nn++;nn=nn===1?'1 Spiel':nn+' Spiele'}
+  h+='<button type="button" class="gm'+(t[0]===cgk&&!OWN?' cur':'')+'" data-g="'+t[0]+'"'+(ga?'':' disabled')+
+  '><span><b>'+t[1]+'</b><small>'+t[2]+'</small></span><i>'+nn+'</i></button>';
+  if(t[0]==='eigen'&&OWN){h+='<div id="own">';for(j=0;j<GL.length;j++)h+='<label><input type="checkbox" data-o="'+j+'"'+(OWN.charAt(j)==='1'?' checked':'')+'><span><b>'+GL[j][1]+'</b><small>'+GL[j][2]+'</small></span></label>';
+   h+='<button type="button" id="owngo">Diese Spiele nehmen</button></div>'}}
+ if(!document.getElementById('own')||!OWN)$('gms').innerHTML=h;
+ var known=!!cb;for(i=0;i<GAMES.length;i++)if(GAMES[i][0]===cg)known=true;
  $('gmn').textContent=!ga?'Die Spiele kann nur ein Fernseher umstellen, der als Admin gekoppelt ist.':(cg&&!known?'Gerade gelten eigene Einstellungen aus der App.':'');$('gmn').hidden=!$('gmn').textContent;
  var pv=/^p:/.test(tv.scr||'')?tv.scr.slice(2):'',w=tv.scr==='design'||tv.scr==='games'||!!pv;$('wait').hidden=!w||!online();
  if(pend.p&&Date.now()-pend.pt<6000)pv=pend.p==='-'?'':pend.p;
@@ -142,7 +157,11 @@ function draw(){var tv=ST.tv||{},i,h,t,cur=pend.d&&Date.now()-pend.dt<6000?pend.
  $('waits').textContent=tv.scr==='design'||pv?'Schritt 1 von 2: Stil antippen – der Fernseher zeigt ihn als Vorschau. Passt er, tippe unten auf \u201eDieses Design nehmen\u201c. Danach kommen die Spiele.':'Schritt 2 von 2: Spiele antippen – dann startet die Bierwaage.';
  var ths=$('ths').querySelectorAll('.th'),gms=$('gms').querySelectorAll('.gm');
  for(i=0;i<ths.length;i++)ths[i].onclick=function(){var v=this.getAttribute('data-t');pend.d=v;pend.dt=Date.now();pend.p=v;pend.pt=Date.now();send('look',v);draw()};
- for(i=0;i<gms.length;i++)gms[i].onclick=function(){var v=this.getAttribute('data-g');pend.g=v;pend.gt=Date.now();send('games',v);draw()}}
+ for(i=0;i<gms.length;i++)gms[i].onclick=function(){var v=this.getAttribute('data-g');
+  if(v==='eigen'){if(OWN){OWN=null}else{var tg=(ST.tv||{}).g||'';OWN=/^c:[01]+$/.test(tg)?tg.slice(2):(TPLB[tg]||'0000000')}$('gms').innerHTML='';draw();return}
+  OWN=null;pend.g=v;pend.gt=Date.now();send('games',v);draw()};
+ if($('owngo')){var ob=$('own').querySelectorAll('input');for(i=0;i<ob.length;i++)ob[i].onchange=function(){var k=+this.getAttribute('data-o');OWN=OWN.slice(0,k)+(this.checked?'1':'0')+OWN.slice(k+1)};
+  $('owngo').onclick=function(){var v='c:'+OWN;OWN=null;pend.g=v;pend.gt=Date.now();send('games',v);$('gms').innerHTML='';draw()}}}
 function online(){return Date.now()-seen.at<75000}
 function status(){var on=online(),tv=ST.tv||{},pi=ST.pi||{};
  $('dot').className='dot '+(seen.at?(on?'on':'off'):'');

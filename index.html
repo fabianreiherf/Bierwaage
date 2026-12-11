@@ -587,7 +587,7 @@ html.wait body::before,html.wait #fx,html.wait .wrap{visibility:hidden}
 @keyframes flash{0%{opacity:.85}50%{opacity:0}}
 @keyframes zzz{0%{opacity:0;transform:translate(0,2em) scale(.6)}30%{opacity:1}100%{opacity:0;transform:translate(2em,-4em) scale(1.1)}}
 /* Auswahl der Spiele beim Start der TV-Ansicht */
-#gsel .pks{max-width:38em;margin:0 auto}
+#gsel .pks{max-width:56em;margin:0 auto}
 .pk .pv.gs{flex-direction:column;height:8.4em;background:linear-gradient(160deg,#2c3454,#161a2e)}
 .pk .pv.gs b{font-size:1.5em}
 .pk .pv.gs small{font-size:.8em;margin-top:.5em;color:rgba(255,255,255,.75)}
@@ -920,6 +920,7 @@ html[data-theme="disco"] .bar i{background:linear-gradient(180deg,#ff3fa4,#8a3cf
     <button type="button" class="pk" data-g="fest"><span class="pv gs"><b>6 Spiele</b><small>Rundenziel, Ticker, Jubiläum, Rekord, Tippspiel, Flaute</small></span><strong>Vereinsfest</strong><small>die volle Runde für einen langen Abend</small><em></em></button>
     <button type="button" class="pk" data-g="ruhig"><span class="pv gs"><b>2 Spiele</b><small>Zapf-Ticker und Jubiläumsbier</small></span><strong>Ruhiger Abend</strong><small>etwas Bewegung, keine Aufgaben</small><em></em></button>
     <button type="button" class="pk" data-g="alles"><span class="pv gs"><b>7 Spiele</b><small>alles, auch der Fußball-Modus</small></span><strong>Alles an</strong><small>zum Ausprobieren</small><em></em></button>
+    <button type="button" class="pk" data-g="eigen"><span class="pv gs"><b>Eigene</b><small>Spiele einzeln am Handy antippen</small></span><strong>Eigene Auswahl</strong><small>du stellst selbst zusammen</small><em></em></button>
   </div>
 </div></div>
 
@@ -2255,7 +2256,7 @@ var gselT=0;
 function openGsel(auto){var ps=$('gsel').querySelectorAll('.pk'),i,cur=null,left=PICKS;
 if(auto&&!TPL[G.tpl])return;                                   // eigene Einstellungen: nicht nachfragen
 if(auto&&!$('splash').hidden){gselSplash=true;$('splash').hidden=true}   // das Startbild kommt nach der Auswahl
-for(i=0;i<ps.length;i++){ps[i].className='pk';ps[i].lastChild.style.width='0';if(ps[i].getAttribute('data-g')===G.tpl)cur=ps[i]}
+for(i=0;i<ps.length;i++){ps[i].className='pk';ps[i].lastChild.style.width='0';if(ps[i].getAttribute('data-g')===(TPL[G.tpl]?G.tpl:'eigen'))cur=ps[i]}
 $('gsel').hidden=false;dsFit();clearInterval(gselT);
 $('gselp').textContent=gErr==='401'?'Die Datenbank kennt die Spiele noch nicht. Bitte in Firebase die neuen Regeln einfügen (regeln.json aus dem Paket zu Etappe 3).':'Die einzelnen Werte stellst du am Handy unter „Spiele“ ein, auch während der Feier.';
 try{(cur||ps[0]).focus()}catch(e){}
@@ -2263,7 +2264,8 @@ if(auto&&cur){cur.className='pk cur';var say=function(){$('gselp').textContent='
 setTimeout(say,30);gselT=setInterval(function(){if(--left<=0)closeGsel();else say()},1000)}}
 function closeGsel(){clearInterval(gselT);if($('gsel').hidden)return;$('gsel').hidden=true;tvPoke();if(gselSplash){gselSplash=false;if(theme==='verein'&&tvOn())splash()}}
 var gselSplash=false,gselDue=true;
-(function(){var ps=$('gsel').querySelectorAll('.pk'),i;for(i=0;i<ps.length;i++)ps[i].onclick=function(){setTpl(this.getAttribute('data-g'));closeGsel()};
+(function(){var ps=$('gsel').querySelectorAll('.pk'),i;for(i=0;i<ps.length;i++)ps[i].onclick=function(){var g=this.getAttribute('data-g');if(g==='eigen'){if(!TPL[G.tpl]&&G.tpl!=='stat'){gselDue=false;closeGsel()}
+else{clearInterval(gselT);$('gselp').textContent=FERN?'Tippe am Handy auf \u201eEigene Auswahl\u201c und wähle die Spiele einzeln aus.':'Die Spiele stellst du in der App unter \u201eSpiele\u201c einzeln ein.'}return}setTpl(g);closeGsel()};
 $('gsel').addEventListener('keydown',function(e){var k=e.keyCode,a=document.activeElement,n=-1,j;
 for(j=0;j<ps.length;j++)if(ps[j]===a)n=j;
 if(k===37||k===38)n=(n<=0?ps.length:n)-1;else if(k===39||k===40)n=(n+1)%ps.length;else return;
@@ -2297,14 +2299,15 @@ if(k==='hi'){if(!$('dsgn').hidden||!$('gsel').hidden)fernStill()}
 else if(k==='design'){if(THEMES[v]&&!fixedDesign())choose(v,prevT?prevPick:false)}
 else if(k==='look'){if(THEMES[v]&&!fixedDesign()){if($('gsel').hidden)prevStart(v);else choose(v)}}
 else if(k==='take'){if(prevT){var pp=prevPick;choose(THEMES[v]?v:prevT,pp)}}
-else if(k==='games'){if(TPL[v]&&can(3)&&!SIM){setTpl(v);gselDue=false;closeGsel()}}
+else if(k==='games'){if(TPL[v]&&can(3)&&!SIM){setTpl(v);gselDue=false;closeGsel()}
+else if(/^c:[01]{7,12}$/.test(v)&&can(3)&&!SIM){var gi;G.tpl='';for(gi=0;gi<GLIST.length;gi++)G[GLIST[gi]].on=v.charAt(2+gi)==='1';GAME.reset();gSave();gselDue=false;closeGsel()}}
 else if(k==='go'){if(prevT){choose(prevT,prevPick)}else if(!$('dsgn').hidden){var t=null;try{t=localStorage.getItem(TKEY)}catch(e){}gselDue=false;choose(THEMES[t]?t:'verein')}closeGsel()}
 fernLastT=0}
 function fernTick(){if(!FERN||demo||!cfg||!tvOn()||fernBusy)return;fernBusy=true;
 dget('fern/'+FERN+'/cmd').then(function(c){
 if(c&&typeof c.n==='number'){if(fernN===null)fernN=c.n;else if(c.n!==fernN){fernN=c.n;fernDo(String(c.k||''),String(c.v||''))}}
 else if(fernN===null)fernN=0;
-var st={scr:fernScr(),d:String(fixedDesign()||tvTheme).slice(0,12),fx:!!fixedDesign(),g:String(G.tpl||'').slice(0,12),ga:!!(can(3)&&!SIM&&gReady)},js=JSON.stringify(st);
+var st={scr:fernScr(),d:String(fixedDesign()||tvTheme).slice(0,12),fx:!!fixedDesign(),g:(TPL[G.tpl]?G.tpl:'c:'+GLIST.map(function(k){return G[k].on?'1':'0'}).join('')).slice(0,12),ga:!!(can(3)&&!SIM&&gReady)},js=JSON.stringify(st);
 if(js===fernLast&&Date.now()-fernLastT<25000)return;
 st.t={'.sv':'timestamp'};return dput('fern/'+FERN+'/tv',st).then(function(){fernLast=js;fernLastT=Date.now()})})
 .catch(function(){}).then(function(){fernBusy=false})}
@@ -2433,7 +2436,7 @@ var o={},k;for(k in HVD){var n=+k.slice(1);if(n>=A-1&&n<B)o[k]=HVD[k]}return o}
 // ---------- Neue Fassung der Seite von selbst laden ----------
 // Handys und Fernseher halten eine alte Seite sonst noch eine Weile im Zwischenspeicher fest. Die Seite fragt deshalb
 // beim Start (und danach alle 30 Minuten) am Zwischenspeicher vorbei nach, ob es eine neuere Fassung gibt, und laedt sie.
-var VER='e7.202612111500';
+var VER='e8.202612111100';
 function verCheck(){if(demo||!/^https?:/.test(location.protocol))return;
 fetch(location.pathname+'?frisch='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){
 var m=/var VER='([A-Za-z0-9._-]+)'/.exec(t);if(!m||m[1]===VER)return;
