@@ -2039,7 +2039,7 @@ var GNAME={ziel:'Rundenziel',ticker:'Zapf-Ticker',jub:'Jubiläumsbier',rekord:'R
 var GSUB={ziel:'so viele Bier in dieser Zeit, sonst blinkt es rot',ticker:'jedes Bier mit Nummer, Serien werden gefeiert',jub:'große Feier bei runden Nummern',
 rekord:'heute gegen den bisherigen Rekord',tipp:'Gäste tippen per QR-Code, wann das Fass leer ist',flaute:'die Anzeige schläft ein, wenn nichts gezapft wird',fuss:'Durst gegen Uhr, jedes Bier ein Tor',glueck:'ein zufälliges Bier wird groß gefeiert',prost:'zu festen Zeiten: wie viele Bier in wenigen Minuten?',
 sprint:'ab und zu eine Blitz-Aufgabe mit Countdown',schaetz:'Gäste schätzen per QR-Code, wie viele Bier gezapft werden',abst:'Gäste stimmen per QR-Code ab, live am Fernseher'};
-function gDef(){return{tpl:'stat',hints:{last10:true,eta:true},flash:3,zaehl:{ab:0,l:0},
+function gDef(){return{tpl:'stat',hints:{last10:true,eta:true},flash:3,zaehl:{ab:0,l:0},neu:{t:0},
 ziel:{on:false,n:12,min:10,pause:2,auto:false},ticker:{on:false,sn:5,smin:3},jub:{on:false,every:50,text:'Runde aufs Haus!'},
 rekord:{on:false,kind:'stunde'},tipp:{on:false,until:40,zeit:false,start:'19:00',stop:'22:00'},flaute:{on:false,min:5},fuss:{on:false,min:45,gegner:4},
 glueck:{on:false,max:30,text:'Freibier für dich!'},prost:{on:false,every:60,dauer:5},sprint:{on:false,n:8,min:10,oft:45},
@@ -2101,6 +2101,7 @@ this.sess=+o.sess||0;this.emptied=+o.emptied||0;this.recT=+o.recT||0;if(o.win&&t
 var X=o.x,Y=this.x;if(X&&typeof X==='object'){Y.gl=+X.gl||0;if(X.p&&X.p.st)Y.p=X.p;Y.pLast=typeof X.pLast==='number'?X.pLast:-1;Y.pSlot=typeof X.pSlot==='number'?X.pSlot:-1;
 if(X.sp&&X.sp.st)Y.sp=X.sp;if(typeof X.sDone==='string')Y.sDone=X.sDone.slice(0,12);if(typeof X.aDone==='string')Y.aDone=X.aDone.slice(0,12);
 if(X.sWin&&typeof X.sWin.n==='string')Y.sWin={n:X.sWin.n.slice(0,18),v:+X.sWin.v||0,c:+X.sWin.c||0,r:String(X.sWin.r||'').slice(0,12)};
+if(typeof X.neu==='number')Y.neu=X.neu;
 if(X.aRes&&typeof X.aRes.w==='string')Y.aRes={w:X.aRes.w.slice(0,24),p:+X.aRes.p||0,n:+X.aRes.n||0,r:String(X.aRes.r||'').slice(0,12)}}}catch(e){}},
 ok:function(){return warnOK&&target>.01},
 // neuer Gesamtstand "Bier gezapft" aus der Statistik (s = Ergebnis von calc)
@@ -2210,7 +2211,10 @@ var fl=G.flaute.on&&ok&&tvOn()&&this.count>=0&&left>10&&t-this.lastBeer>G.flaute
 if(fl)$('tvflt').textContent='Seit '+Math.round((t-this.lastBeer)/60000)+' Minuten kein Bier. Wer holt das nächste?';
 $('tvfl').hidden=!fl||this.busy;
 this.widget(t,j)},
-tick2:function(t,ok){var X=this.x,self=this,c,n,sl,mid,P=G.prost,sw,aw,want,js,i;
+tick2:function(t,ok){var X=this.x;
+// Neustart der Spiele aus der App (G.neu): einmal ausfuehren, wenn sich die Zeit aendert
+if(typeof X.neu!=='number')X.neu=G.neu.t;else if(G.neu.t!==X.neu){X.neu=G.neu.t;this.reset();X.gl=0;X.pLast=-1;this.keep()}
+var self=this,c,n,sl,mid,P=G.prost,sw,aw,want,js,i;
 // Gluecksbier: eine geheime Nummer irgendwo in den naechsten Bier
 if(!G.glueck.on||this.count<0)X.gl=0;
 else if(!X.gl||X.gl<=this.count||X.gl>this.count+G.glueck.max+5){X.gl=this.count+2+Math.floor(Math.random()*G.glueck.max);this.keep()}
@@ -2322,7 +2326,7 @@ return '<div class="stp"><span>'+label+'</span><button type="button" data-k="'+p
 function tmi(label,path){var p=path.split('.');return '<div class="stp"><span>'+label+'</span><input class="sin tmi" type="time" data-tm="'+path+'" value="'+esc(G[p[0]][p[1]])+'" style="width:auto;margin:0;font-size:1rem"></div>'}
 function txi(label,path,max){var p=path.split('.');return '<label class="slab" style="margin-top:10px">'+label+'</label><input class="sin txi" type="text" maxlength="'+max+'" data-tx="'+path+'" value="'+esc(G[p[0]][p[1]])+'" style="font-size:1rem;margin-bottom:0">'}
 function tg(path,on){return '<button type="button" class="tog'+(on?' on':'')+'" data-t="'+path+'">'+(on?'An':'Aus')+'</button>'}
-function gameSheet(){var h='<p class="sp m" id="gsheet">Vorlage wählen oder jedes Spiel einzeln einstellen. Die TV-Ansicht übernimmt alles nach ein paar Sekunden.</p><div class="stp"><span>„Bier gezapft“ und Diagramm neu beginnen</span><button type="button" class="tog" id="gzero">Auf 0 setzen</button></div><div class="chips">',k,i,g,x;
+function gameSheet(){var h='<p class="sp m" id="gsheet">Vorlage wählen oder jedes Spiel einzeln einstellen. Die TV-Ansicht übernimmt alles nach ein paar Sekunden.</p><div class="stp"><span>„Bier gezapft“ und Diagramm neu beginnen</span><button type="button" class="tog" id="gzero">Auf 0 setzen</button></div><div class="stp"><span>Laufende Spiele neu starten</span><button type="button" class="tog" id="greset">Neu starten</button></div><div class="chips">',k,i,g,x;
 for(k in TPL)h+='<button type="button" data-tpl="'+k+'"'+(G.tpl===k?' class="on"':'')+'>'+TPL[k].name+'</button>';
 h+='</div>';
 for(i=0;i<GLIST.length;i++){k=GLIST[i];g=G[k];x='';
@@ -2353,6 +2357,7 @@ else if(b.getAttribute('data-rk')){G.rekord.kind=b.getAttribute('data-rk');GAME.
 else if(b.id==='grz'){b.disabled=true;clearTimeout(gRecT);gRecDirty=false;(demo?Promise.resolve():dput('grec',{h:0,keg:0})).then(function(){GREC.h=0;GREC.keg=0;GAME.recT=0;gameSheet();note('','Die Rekorde sind zurückgesetzt.')},function(){b.disabled=false;note('Das hat nicht geklappt. Bitte das Internet prüfen.','')})}
 else if(b.id==='gtl')tipList()
 else if(b.id==='gsl')schList()
+else if(b.id==='greset'){if(confirm('Alle laufenden Spiele neu starten? (z. B. Fußball-Modus, Rundenziel, Prost-Runde)')){G.neu={t:Date.now()};gSave();note('','Die Spiele am Fernseher starten in ein paar Sekunden neu.')}}
 else if(b.id==='gzero'){if(confirm('„Bier gezapft“ und das Diagramm wirklich auf 0 setzen?')){G.zaehl={ab:Date.now(),l:Math.round(target*100)/100};gSave();stats();note('','Der Zähler steht wieder auf 0.')}}
 else if(b.getAttribute('data-t')){p=b.getAttribute('data-t').split('.');G[p[0]][p[1]]=!G[p[0]][p[1]];if(p[1]==='on'){G.tpl='';GAME.reset()}gSave();gameSheet()}
 else if(b.getAttribute('data-k')){p=b.getAttribute('data-k').split('.');
@@ -2442,6 +2447,7 @@ else if(k==='look'){if(THEMES[v]&&!fixedDesign()){if($('gsel').hidden)prevStart(
 else if(k==='take'){if(prevT){var pp=prevPick;choose(THEMES[v]?v:prevT,pp)}}
 else if(k==='games'){if(TPL[v]&&can(3)&&!SIM){setTpl(v);gselDue=false;closeGsel()}
 else if(/^c:[01]{7,12}$/.test(v)&&can(3)&&!SIM){var gi;G.tpl='';for(gi=0;gi<GLIST.length;gi++)G[GLIST[gi]].on=v.charAt(2+gi)==='1';GAME.reset();gSave();gselDue=false;closeGsel()}}
+else if(k==='greset'){if(can(3)&&!SIM){GAME.reset();GAME.x.gl=0;GAME.x.pLast=-1;GAME.keep();if(tvOn()&&S)GAME.widget(now(),S)}}
 else if(k==='zero'){if(can(3)&&!SIM&&gReady){G.zaehl={ab:Date.now(),l:Math.round(target*100)/100};gSave();GAME.count=0;stats()}}
 else if(k==='opt'){if(can(3)&&!SIM&&gReady)dget('fern/'+FERN+'/opt').then(optApply,function(){})}
 else if(k==='go'){if(prevT){choose(prevT,prevPick)}else if(!$('dsgn').hidden){var t=null;try{t=localStorage.getItem(TKEY)}catch(e){}gselDue=false;choose(THEMES[t]?t:'verein')}closeGsel()}
