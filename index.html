@@ -2410,6 +2410,8 @@ $('tvgam').onclick=function(){gLoad().then(function(){openGsel(false)})};
 // Admin startet die TV-Ansicht: nach dem Design (falls gefragt) kommt einmal die Auswahl der Spiele
 function adminTvStart(){if(!gselDue||!tvOn()||!can(3)||SIM||!$('dsgn').hidden)return;gselDue=false;
 gLoad().then(function(){if(tvOn()&&can(3)&&!SIM&&$('dsgn').hidden&&(gReady||demo))openGsel(true)})}
+// Merken, dass der Fernseher normal laeuft (fuer das Weiterlaufen nach einem Neustart des Browsers)
+setInterval(function(){if(!demo&&tvOn()&&cfg&&$('dsgn').hidden&&$('gsel').hidden&&$('gate').hidden&&!prevT)try{localStorage.setItem('bierwaage.tvlauf',String(Date.now()))}catch(e){}},15000);
 // Das Spielfeld jede Sekunde neu zeichnen (die Uhr der Runde laeuft sichtbar)
 setInterval(function(){if(tvOn()&&S&&gReady&&(cfg||demo)&&!document.hidden)GAME.widget(now(),S)},1000);
 // ---------- Handy als Fernbedienung ----------
@@ -2631,6 +2633,8 @@ setTimeout(verCheck,2500);setInterval(verCheck,1800000);
 (function(){var m=/[?&]design=([a-z]+)(&|$)/.exec(Q),saved=null,fest=null;if(m&&!THEMES[m[1]])m=null;
 try{saved=localStorage.getItem(TKEY);fest=localStorage.getItem(DKEY)}catch(e){fest=''}
 tvTheme=m?m[1]:(THEMES[saved]?saved:'verein');pickOK=!m;
+var lauf=0;try{lauf=+localStorage.getItem('bierwaage.tvlauf')||0}catch(e){}
+if(!demo&&!tipMode&&(FERN||/[?&]tv=1(&|$)/.test(Q))&&Date.now()-lauf<30*60000&&Date.now()>=lauf){pickOK=false;gselDue=false}
 if(tipMode){setTheme(m?m[1]:'verein');if(GQ)gastBoot();else tipBoot();return}
 if(demo){setTheme('verein');view();stats();if(tvOn()){if(!m)openPick(true);else adminTvStart()}else splash();return}
 setTheme(THEMES[fest]?fest:'verein');stats();
