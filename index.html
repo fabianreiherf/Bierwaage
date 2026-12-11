@@ -702,6 +702,19 @@ body.tv #fx .hop.h2{left:46vw;top:2vh}
 #tvprev .pvl span{font-size:2.6vmin;font-weight:700;white-space:nowrap}
 #tvprev .pvl small{font-size:1.7vmin;opacity:.85;line-height:1.3}
 
+/* Neue Spiele */
+.gab{left:21em;right:1.4em;top:5.4em}
+.gab.wide{left:2.2em;right:2.2em;top:6.4em}
+.gab p{display:flex;justify-content:space-between;align-items:baseline;margin:0 0 .2em;white-space:nowrap}
+.gab p span{font-size:1.7em;font-weight:600;overflow:hidden;text-overflow:ellipsis}
+.gab p em{font-style:normal;font-size:1.7em;font-weight:800;margin-left:.5em;font-variant-numeric:tabular-nums}
+.gab .rb{position:relative;height:1.2em;margin-bottom:.75em;border-radius:.6em;background:rgba(255,255,255,.14);overflow:hidden}
+.gab .rb i{position:absolute;left:0;top:0;bottom:0;border-radius:.6em;background:var(--bar);transition:width 1s}
+.gtf.wide{left:2.2em;right:2.2em;top:21.4em}
+.gf2.sm span{font-size:1.75em;line-height:1.25}
+html[data-light] .gab .rb{background:rgba(0,0,0,.08)}
+#tipv .btn.sec{background:transparent;color:inherit;box-shadow:inset 0 0 0 2px currentColor}
+
 /* ================= Neue Designs ================= */
 html[data-theme="klar"]{--bg:#f3f2ee;--bg2:#e7e5df;--glow:rgba(255,255,255,.6);--card:#fff;--cardline:rgba(0,0,0,.06);--fg:#1c1c1e;--muted:#6b6b70;--field:#f1f0ec;--inline:#dcdad3;--soft:#ecebe6;--soft-ink:#1c1c1e;--acc:#1c1c1e;--acc-ink:#fff;--kegline:#1c1c1e;--band:rgba(0,0,0,.12);--seg-bg:#1c1c1e;--seg-ink:#fff;--err:#b3261e;--warn:#c4442f;--shadow:rgba(0,0,0,.12);--tvkeg:#ffffff;--tvkegline:#1c1c1e;--pill:#1c1c1e;--pill-ink:#fff;--numc:#1c1c1e;--bar:#e3a33b;--panel:#ffffff;--panelline:rgba(0,0,0,.07);--pr:1.6em;--club:Inter,"Helvetica Neue",Arial,sans-serif;--num:Inter,"Helvetica Neue",Arial,sans-serif}
 html[data-theme="klar"] .tvlit span{font-weight:300;letter-spacing:-.045em}
@@ -917,9 +930,9 @@ html[data-theme="disco"] .bar i{background:linear-gradient(180deg,#ff3fa4,#8a3cf
   <p id="gselp"></p>
   <div class="pks">
     <button type="button" class="pk" data-g="stat"><span class="pv gs"><b>0 Spiele</b><small>Fass, Zahlen, Diagramm</small></span><strong>Nur Statistik</strong><small>ruhige Anzeige ohne Spiele</small><em></em></button>
-    <button type="button" class="pk" data-g="fest"><span class="pv gs"><b>6 Spiele</b><small>Rundenziel, Ticker, Jubiläum, Rekord, Tippspiel, Flaute</small></span><strong>Vereinsfest</strong><small>die volle Runde für einen langen Abend</small><em></em></button>
-    <button type="button" class="pk" data-g="ruhig"><span class="pv gs"><b>2 Spiele</b><small>Zapf-Ticker und Jubiläumsbier</small></span><strong>Ruhiger Abend</strong><small>etwas Bewegung, keine Aufgaben</small><em></em></button>
-    <button type="button" class="pk" data-g="alles"><span class="pv gs"><b>7 Spiele</b><small>alles, auch der Fußball-Modus</small></span><strong>Alles an</strong><small>zum Ausprobieren</small><em></em></button>
+    <button type="button" class="pk" data-g="fest"><span class="pv gs"><b>8 Spiele</b><small>Rundenziel, Ticker, Jubiläum, Rekord, Tippspiel, Flaute, Glücksbier, Prost-Runde</small></span><strong>Vereinsfest</strong><small>die volle Runde für einen langen Abend</small><em></em></button>
+    <button type="button" class="pk" data-g="ruhig"><span class="pv gs"><b>3 Spiele</b><small>Zapf-Ticker, Jubiläumsbier und Glücksbier</small></span><strong>Ruhiger Abend</strong><small>etwas Bewegung, keine Aufgaben</small><em></em></button>
+    <button type="button" class="pk" data-g="alles"><span class="pv gs"><b>12 Spiele</b><small>alles, auch Fußball, Sprint, Schätzfrage und Abstimmung</small></span><strong>Alles an</strong><small>zum Ausprobieren</small><em></em></button>
     <button type="button" class="pk" data-g="eigen"><span class="pv gs"><b>Eigene</b><small>Spiele einzeln am Handy antippen</small></span><strong>Eigene Auswahl</strong><small>du stellst selbst zusammen</small><em></em></button>
   </div>
 </div></div>
@@ -952,6 +965,7 @@ html[data-theme="disco"] .bar i{background:linear-gradient(180deg,#ff3fa4,#8a3cf
       <p class="serr" id="tiperr" style="margin-top:12px" hidden></p>
       <button type="button" class="btn" id="tipgo" style="margin-top:12px">Tipp abgeben</button>
     </div>
+    <div id="tipv" hidden></div>
     <p class="tipok" id="tipok" hidden></p>
     <button type="button" class="btn" id="tipre" hidden>Neu laden</button>
   </section>
@@ -2005,18 +2019,23 @@ try{if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function()
 function mmss(ms){var s=Math.max(0,Math.round(ms/1000)),m=Math.floor(s/60);s%=60;return m+':'+(s<10?'0':'')+s}
 function hm(ms){var m=Math.max(0,Math.round(ms/60000));return Math.floor(m/60)+':'+(m%60<10?'0':'')+m%60}
 var TPL={stat:{name:'Nur Statistik',on:[]},
-fest:{name:'Vereinsfest',on:['ziel','ticker','jub','rekord','tipp','flaute']},
-ruhig:{name:'Ruhiger Abend',on:['ticker','jub']},
-alles:{name:'Alles an',on:['ziel','ticker','jub','rekord','tipp','flaute','fuss']}};
-var GLIST=['ziel','ticker','jub','rekord','tipp','flaute','fuss'];
-var GNAME={ziel:'Rundenziel',ticker:'Zapf-Ticker',jub:'Jubiläumsbier',rekord:'Rekordjagd',tipp:'Tippspiel',flaute:'Flaute-Alarm',fuss:'Fußball-Modus'};
+fest:{name:'Vereinsfest',on:['ziel','ticker','jub','rekord','tipp','flaute','glueck','prost']},
+ruhig:{name:'Ruhiger Abend',on:['ticker','jub','glueck']},
+alles:{name:'Alles an',on:['ziel','ticker','jub','rekord','tipp','flaute','fuss','glueck','prost','sprint','schaetz','abst']}};
+var GLIST=['ziel','ticker','jub','rekord','tipp','flaute','fuss','glueck','prost','sprint','schaetz','abst'];
+var GNAME={ziel:'Rundenziel',ticker:'Zapf-Ticker',jub:'Jubiläumsbier',rekord:'Rekordjagd',tipp:'Tippspiel',flaute:'Flaute-Alarm',fuss:'Fußball-Modus',glueck:'Glücksbier',prost:'Prost-Runde',sprint:'Überraschungs-Sprint',schaetz:'Schätzfrage',abst:'Abstimmung'};
 var GSUB={ziel:'so viele Bier in dieser Zeit, sonst blinkt es rot',ticker:'jedes Bier mit Nummer, Serien werden gefeiert',jub:'große Feier bei runden Nummern',
-rekord:'heute gegen den bisherigen Rekord',tipp:'Gäste tippen per QR-Code, wann das Fass leer ist',flaute:'die Anzeige schläft ein, wenn nichts gezapft wird',fuss:'Durst gegen Uhr, jedes Bier ein Tor'};
+rekord:'heute gegen den bisherigen Rekord',tipp:'Gäste tippen per QR-Code, wann das Fass leer ist',flaute:'die Anzeige schläft ein, wenn nichts gezapft wird',fuss:'Durst gegen Uhr, jedes Bier ein Tor',glueck:'ein zufälliges Bier wird groß gefeiert',prost:'zu festen Zeiten: wie viele Bier in wenigen Minuten?',
+sprint:'ab und zu eine Blitz-Aufgabe mit Countdown',schaetz:'Gäste schätzen per QR-Code, wie viele Bier gezapft werden',abst:'Gäste stimmen per QR-Code ab, live am Fernseher'};
 function gDef(){return{tpl:'stat',hints:{last10:true,eta:true},flash:3,
 ziel:{on:false,n:12,min:10,pause:2,auto:false},ticker:{on:false,sn:5,smin:3},jub:{on:false,every:50,text:'Runde aufs Haus!'},
-rekord:{on:false,kind:'stunde'},tipp:{on:false,until:40},flaute:{on:false,min:5},fuss:{on:false,min:45,gegner:4}}}
+rekord:{on:false,kind:'stunde'},tipp:{on:false,until:40,zeit:false,start:'19:00',stop:'22:00'},flaute:{on:false,min:5},fuss:{on:false,min:45,gegner:4},
+glueck:{on:false,max:30,text:'Freibier für dich!'},prost:{on:false,every:60,dauer:5},sprint:{on:false,n:8,min:10,oft:45},
+schaetz:{on:false,start:'19:00',stop:'21:00',end:'00:00'},abst:{on:false,start:'19:00',end:'22:00',q:'Noch ein Fass?',a1:'Ja',a2:'Nein',a3:'',a4:''}}}
 // Aus der Datenbank nur bekannte Felder mit passendem Typ uebernehmen
-var GRNG={ziel:{n:[1,99],min:[.05,180],pause:[0,60]},ticker:{sn:[2,50],smin:[.5,60]},jub:{every:[1,10000]},tipp:{until:[5,95]},flaute:{min:[.05,120]},fuss:{min:[.1,300],gegner:[.05,60]}};
+var GRNG={ziel:{n:[1,99],min:[.05,180],pause:[0,60]},ticker:{sn:[2,50],smin:[.5,60]},jub:{every:[1,10000]},tipp:{until:[5,95]},flaute:{min:[.05,120]},fuss:{min:[.1,300],gegner:[.05,60]},
+glueck:{max:[3,500]},prost:{every:[2,240],dauer:[.5,30]},sprint:{n:[1,60],min:[.5,60],oft:[1,300]}};
+var HMRE=/^([01]\d|2[0-3]):[0-5]\d$/,GTIMES=[['tipp','start'],['tipp','stop'],['schaetz','start'],['schaetz','stop'],['schaetz','end'],['abst','start'],['abst','end']];
 function gMerge(o){var d=gDef(),k,f,v,r;if(!o||typeof o!=='object')return d;
 if(typeof o.tpl==='string'&&o.tpl.length<12)d.tpl=o.tpl;if(typeof o.flash==='number'&&isFinite(o.flash))d.flash=Math.max(1,Math.min(6,Math.round(o.flash)));
 for(k in d)if(d[k]&&typeof d[k]==='object'&&o[k]&&typeof o[k]==='object')for(f in d[k]){v=o[k][f];if(typeof v!==typeof d[k][f])continue;
@@ -2024,7 +2043,9 @@ if(typeof v==='string')d[k][f]=v.slice(0,30);
 else if(typeof v==='number'){r=GRNG[k]&&GRNG[k][f];if(isFinite(v))d[k][f]=r?Math.max(r[0],Math.min(r[1],v)):v}
 else d[k][f]=v}
 d.jub.every=Math.max(1,Math.round(d.jub.every));d.ziel.n=Math.round(d.ziel.n);
-if(d.rekord.kind!=='fass')d.rekord.kind='stunde';return d}
+if(d.rekord.kind!=='fass')d.rekord.kind='stunde';
+var D0=gDef();for(k=0;k<GTIMES.length;k++){f=GTIMES[k];if(!HMRE.test(d[f[0]][f[1]]))d[f[0]][f[1]]=D0[f[0]][f[1]]}
+d.glueck.max=Math.round(d.glueck.max);d.prost.every=Math.round(d.prost.every);d.sprint.n=Math.round(d.sprint.n);return d}
 var G=gDef(),GREC={h:0,keg:0},gDirty=false,gVer=0,gSaveT=0,gRecT=0,gRecDirty=false,dbTip=null,dbRound='',gReady=false,gErr='';
 function gLoad(){if(demo||!cfg||tipMode)return Promise.resolve();var ver=gVer;
 return Promise.all([dget('games'),dget('grec'),dget('tipinfo')]).then(function(a){
@@ -2043,18 +2064,32 @@ function recSave(){if(demo||!cfg)return;gRecDirty=true;clearTimeout(gRecT);gRecT
 dget('grec').then(function(r){r=r||{};if(r.h>GREC.h)GREC.h=Math.round(r.h);if(r.keg>0&&(!GREC.keg||r.keg<GREC.keg))GREC.keg=r.keg;
 return dput('grec',{h:GREC.h,keg:GREC.keg})}).then(function(){gRecDirty=false},function(){gRecDirty=false})},4000)}
 function setTpl(k){var i;G.tpl=k;for(i=0;i<GLIST.length;i++)G[GLIST[i]].on=TPL[k].on.indexOf(GLIST[i])>=0;GAME.reset();gSave()}
-function anyWidget(){return G.ziel.on||G.fuss.on||G.rekord.on||G.tipp.on}
+function anyWidget(){return G.ziel.on||G.fuss.on||G.rekord.on||G.tipp.on||G.prost.on||G.sprint.on||G.schaetz.on||G.abst.on}
+// Zeitfenster der QR-Spiele aus Uhrzeiten ("19:00"). Ueber Mitternacht geht es am naechsten Tag weiter.
+// ph: wait = vor dem Start, open = QR-Code sichtbar, closed = Annahme zu, done = ausgewertet (das Ergebnis bleibt 4 Stunden stehen)
+function hmAt(t,v){var d=new Date(t);d.setHours(+v.slice(0,2),+v.slice(3),0,0);return d.getTime()}
+function hmAfter(t0,v){var x=hmAt(t0,v);if(x<t0)x=hmAt(t0+864e5,v);return x}
+function gWin(st,sp,en,t){var S=hmAt(t,st),P,E,ph;if(S>t)S=hmAt(t-864e5,st);P=hmAfter(S,sp);E=hmAfter(P,en);
+if(t<P)ph='open';else if(t<E)ph='closed';else if(t<E+4*3600000)ph='done';else{S=hmAfter(t,st);P=hmAfter(S,sp);E=hmAfter(P,en);ph='wait'}
+return{S:S,P:P,E:E,ph:ph,r:'r'+Math.floor(S/60000)}}
+function abOpts(){var a=[],i,v;for(i=1;i<=4;i++){v=String(G.abst['a'+i]||'').replace(/^\s+|\s+$/g,'');if(v)a.push(v.slice(0,24))}return a}
+function gUrl(x){return tipUrl()+'&g='+x}
 
 // ---------- Spiele: Ablauf (laeuft auf jedem Geraet, sichtbar in der TV-Ansicht) ----------
 var ETA_T=0,SKEY='bierwaage.spiel';
 var GAME={count:-1,seq:0,maxL:null,kn:0,times:[],lastBeer:0,q:[],busy:false,z:{st:'idle'},f:{st:'idle'},hour:0,recT:0,win:null,started:false,lowN:0,closeN:0,closed:'',jubMax:0,
 tips:[],tipOpen:false,tipT:0,infoT:0,round:'',wi:0,wt:0,serT:0,kegT0:0,kegL0:0,sess:0,emptied:0,lastL:null,wasEmpty:false,
-reset:function(){this.z={st:'idle'};this.f={st:'idle'};this.wi=0;this.keep()},
+x:{gl:0,p:{st:'idle'},pLast:-1,pSlot:-1,sp:{st:'idle'},sDone:'',aDone:'',sWin:null,aRes:null},gt:[],vt:[],gtR:'',vtR:'',gtT:0,gInfoT:0,gInfo:'',
+reset:function(){this.z={st:'idle'};this.f={st:'idle'};this.wi=0;this.x.p={st:'idle'};this.x.sp={st:'idle'};this.x.pSlot=-1;this.keep()},
 // Stand auf diesem Geraet merken, damit ein Neuladen die laufende Runde nicht verliert
-keep:function(){if(demo)return;try{localStorage.setItem(SKEY,JSON.stringify({t:Date.now(),z:this.z,f:this.f,seq:this.seq,lastBeer:this.lastBeer,serT:this.serT,kegT0:this.kegT0,kegL0:this.kegL0,sess:this.sess,emptied:this.emptied,recT:this.recT,win:this.win,closed:this.closed,jubMax:this.jubMax}))}catch(e){}},
+keep:function(){if(demo)return;try{localStorage.setItem(SKEY,JSON.stringify({t:Date.now(),z:this.z,f:this.f,seq:this.seq,lastBeer:this.lastBeer,serT:this.serT,kegT0:this.kegT0,kegL0:this.kegL0,sess:this.sess,emptied:this.emptied,recT:this.recT,win:this.win,closed:this.closed,jubMax:this.jubMax,x:this.x}))}catch(e){}},
 restore:function(){try{var o=JSON.parse(localStorage.getItem(SKEY)||'null');if(!o||!(Date.now()-o.t<3*3600000))return;
 if(o.z&&o.z.st)this.z=o.z;if(o.f&&o.f.st)this.f=o.f;this.seq=+o.seq||0;this.lastBeer=+o.lastBeer||0;this.serT=+o.serT||0;this.kegT0=+o.kegT0||0;this.kegL0=+o.kegL0||0;
-this.sess=+o.sess||0;this.emptied=+o.emptied||0;this.recT=+o.recT||0;if(o.win&&typeof o.win.n==='string')this.win={n:o.win.n.slice(0,18),t:+o.win.t||0};if(typeof o.closed==='string')this.closed=o.closed.slice(0,12);this.jubMax=+o.jubMax||0}catch(e){}},
+this.sess=+o.sess||0;this.emptied=+o.emptied||0;this.recT=+o.recT||0;if(o.win&&typeof o.win.n==='string')this.win={n:o.win.n.slice(0,18),t:+o.win.t||0};if(typeof o.closed==='string')this.closed=o.closed.slice(0,12);this.jubMax=+o.jubMax||0;
+var X=o.x,Y=this.x;if(X&&typeof X==='object'){Y.gl=+X.gl||0;if(X.p&&X.p.st)Y.p=X.p;Y.pLast=typeof X.pLast==='number'?X.pLast:-1;Y.pSlot=typeof X.pSlot==='number'?X.pSlot:-1;
+if(X.sp&&X.sp.st)Y.sp=X.sp;if(typeof X.sDone==='string')Y.sDone=X.sDone.slice(0,12);if(typeof X.aDone==='string')Y.aDone=X.aDone.slice(0,12);
+if(X.sWin&&typeof X.sWin.n==='string')Y.sWin={n:X.sWin.n.slice(0,18),v:+X.sWin.v||0,c:+X.sWin.c||0,r:String(X.sWin.r||'').slice(0,12)};
+if(X.aRes&&typeof X.aRes.w==='string')Y.aRes={w:X.aRes.w.slice(0,24),p:+X.aRes.p||0,n:+X.aRes.n||0,r:String(X.aRes.r||'').slice(0,12)}}}catch(e){}},
 ok:function(){return warnOK&&target>.01},
 // neuer Gesamtstand "Bier gezapft" aus der Statistik (s = Ergebnis von calc)
 total:function(n,s){var t=now(),g=glass||.5,i,j,k,b0,L=s.total;
@@ -2079,6 +2114,9 @@ for(i=this.times.length-1;i>=0&&t-this.times[i]<=G.ticker.smin*60000;i--)c++;
 if(c>=G.ticker.sn&&t-this.serT>G.ticker.smin*60000){this.serT=t;this.ev('info','Lauf!',c+' Bier in '+G.ticker.smin+' Minuten','',2600)}}
 if(this.count<5||this.count<this.jubMax-2*G.jub.every)this.jubMax=0;
 if(G.jub.on&&this.count>0&&this.count%G.jub.every===0&&this.count>this.jubMax){this.jubMax=this.count;this.ev('jub',this.count+'.','Bier des Abends',G.jub.text,6000,true)}
+var X=this.x;
+if(G.glueck.on&&X.gl>0&&this.count===X.gl){this.ev('jub','Glücksbier!','Das '+this.count+'. Bier ist das Glücksbier',G.glueck.text,6500,true);X.gl=0}
+if(G.sprint.on&&X.sp.st==='run'&&this.seq-X.sp.c0>=X.sp.n&&t<=X.sp.t1){this.ev('win','Sprint geschafft!',X.sp.n+' Bier in '+mmss(t-X.sp.t0)+' Minuten','',4500,true);X.sp={st:'idle'}}
 if(G.ziel.on&&z.st==='run'){z.got++;if(z.got>=z.n){this.ev('win','Geschafft!',z.n+' Bier in '+mmss(Math.min(t,z.t1)-z.t0)+' Minuten','',4200,true);z.st='pause';z.t1=t+G.ziel.pause*60000}}},
 kegEmpty:function(){var t=now(),d=t-this.kegT0,w=null,i,x,p;
 if(G.tipp.on){for(i=0;i<this.tips.length;i++){p=this.tips[i];x=Math.abs(p.t-t);if(!w||x<w.x)w={x:x,p:p}}
@@ -2093,7 +2131,7 @@ ev:function(type,a,b,c,ms,burst){if(!tvOn())return;this.q.push({type:type,a:a,b:
 next:function(){var self=this,e,h='',i,col=['#ff2d95','#22e0ff','#ffd60a','#9dff3c','#fff'];if(this.busy||!this.q.length)return;e=this.q.shift();this.busy=true;
 function showIt(){$('tvflash').hidden=true;$('ev1').textContent=e.a;$('ev2').textContent=e.b;$('ev3').textContent=e.c;$('ev3').hidden=!e.c;
 if(e.burst)for(i=0;i<36;i++)h+='<i class="cfb" style="left:'+(2+i*2.7)+'%;background:'+col[i%5]+';animation-duration:'+(1.6+(i*7%10)/8)+'s;animation-delay:'+((i*5%9)/10)+'s"></i>';
-$('evcf').innerHTML=h;$('tvev').className='tvev '+e.type;$('tvev').hidden=false;
+$('evcf').innerHTML=h;$('tvev').className='tvev '+e.type;$('tvev').hidden=false;var e1=$('ev1');e1.style.fontSize='';if(e1.scrollWidth>e1.clientWidth+1)e1.style.fontSize=(parseFloat(getComputedStyle(e1).fontSize)*e1.clientWidth/e1.scrollWidth*.96).toFixed(1)+'px';
 if(e.type==='win'||e.type==='jub')fxClass('ev-win',e.ms);
 setTimeout(function(){$('tvev').hidden=true;self.busy=false;self.next()},e.ms)}
 if(e.type==='fail'){$('tvflash').hidden=false;fxClass('ev-fail',G.flash*1000+e.ms);setTimeout(showIt,G.flash*1000)}else showIt()},
@@ -2143,9 +2181,10 @@ if(c>GREC.h&&ok&&this.count>=0&&!s.gap){if(G.rekord.on&&G.rekord.kind==='stunde'
 GREC.h=c;recSave()}
 // Tippspiel: Annahme endet, wenn das Fass weit genug geleert ist
 // Einmal geschlossen bleibt die Runde zu, auch wenn der Fuellstand um die Grenze schwankt.
-this.closeN=G.tipp.on&&ok&&this.round&&j.percent<=G.tipp.until&&t-this.kegT0>180000?this.closeN+1:0;
+var TW=G.tipp.zeit?gWin(G.tipp.start,G.tipp.stop,G.tipp.stop,t):null;this.tW=TW;
+this.closeN=G.tipp.on&&ok&&this.round&&(TW?TW.ph!=='open'&&TW.ph!=='wait':j.percent<=G.tipp.until)&&t-this.kegT0>180000?this.closeN+1:0;
 if(this.round&&this.closed!==this.round&&(this.closeN>=3||(dbTip&&dbTip.c&&dbTip.r===this.round))){this.closed=this.round;this.keep()}
-var shut=!!this.round&&this.closed===this.round,open=G.tipp.on&&ok&&!!this.round&&j.percent>G.tipp.until&&!shut,want=null;this.tipOpen=open;
+var shut=!!this.round&&this.closed===this.round,open=G.tipp.on&&ok&&!!this.round&&(TW?TW.ph==='open':j.percent>G.tipp.until)&&!shut,want=null;this.tipOpen=open;
 // Welche Runde laeuft und ob getippt werden darf, steht in der Datenbank (tipinfo). Die TV-Ansicht fuehrt den Eintrag;
 // schliessen darf ihn jedes Geraet eines Mitglieds (auch wenn gerade kein Fernseher laeuft oder das Tippspiel abgeschaltet wurde).
 if(!demo&&cfg&&this.round&&Date.now()-this.infoT>5000){
@@ -2153,19 +2192,66 @@ if(G.tipp.on&&tvOn()){if(ok&&(!dbTip||dbTip.r!==this.round||dbTip.o!==open||(shu
 else if(dbTip&&dbTip.o&&(!G.tipp.on||(dbTip.r===this.round&&shut))){want={r:dbTip.r,o:false,e:0};if(G.tipp.on)want.c=true}
 if(want){this.infoT=Date.now();dbTip=want;dbRound=want.r;dput('tipinfo',want).catch(function(){dbTip=null})}}
 if(G.tipp.on&&tvOn()&&!demo&&cfg&&this.round&&Date.now()-this.tipT>10000){this.tipT=Date.now();tipFetch(this.round).then(function(a){if(a.r===GAME.round)GAME.tips=a},function(){})}
+this.tick2(t,ok);
 // Flaute
 var fl=G.flaute.on&&ok&&tvOn()&&this.count>=0&&left>10&&t-this.lastBeer>G.flaute.min*60000&&t-this.lastBeer<90*60000;
 if(fl)$('tvflt').textContent='Seit '+Math.round((t-this.lastBeer)/60000)+' Minuten kein Bier. Wer holt das nächste?';
 $('tvfl').hidden=!fl||this.busy;
 this.widget(t,j)},
+tick2:function(t,ok){var X=this.x,self=this,c,n,sl,mid,P=G.prost,sw,aw,want,js,i;
+// Gluecksbier: eine geheime Nummer irgendwo in den naechsten Bier
+if(!G.glueck.on||this.count<0)X.gl=0;
+else if(!X.gl||X.gl<=this.count||X.gl>this.count+G.glueck.max+5){X.gl=this.count+2+Math.floor(Math.random()*G.glueck.max);this.keep()}
+// Prost-Runde: zu festen Zeiten ab Mitternacht (alle 60 Minuten = zur vollen Stunde)
+mid=hmAt(t,'00:00');sl=Math.floor((t-mid)/(P.every*60000));
+if(!P.on||!ok){if(X.p.st==='run')X.p={st:'idle'};X.pSlot=sl}
+else if(X.p.st==='run'){if(t>=X.p.t1){c=Math.max(0,this.seq-X.p.c0);
+this.ev(X.pLast>=0&&c>X.pLast?'win':'info','Prost-Runde vorbei',c+(c===1?' Bier':' Bier')+' in '+P.dauer+' Minuten',X.pLast>=0?(c>X.pLast?'Mehr als beim letzten Mal ('+X.pLast+')':'Letzte Prost-Runde: '+X.pLast+' Bier'):'',5000,X.pLast>=0&&c>X.pLast);
+X.pLast=c;X.p={st:'idle'};this.keep()}}
+else if(X.pSlot<0)X.pSlot=sl;
+else if(sl!==X.pSlot&&t-(mid+sl*P.every*60000)<120000){X.pSlot=sl;X.p={st:'run',t0:t,t1:t+P.dauer*60000,c0:this.seq};
+this.ev('info','Prost-Runde!','Jetzt '+P.dauer+' Minuten lang: Wie viele Bier schafft ihr?','',4000,true);this.keep()}
+else X.pSlot=sl;
+// Ueberraschungs-Sprint: ab und zu, nie waehrend einer Prost-Runde
+sw=G.sprint;
+if(!sw.on||!ok){if(X.sp.st==='run')X.sp={st:'idle'}}
+else if(X.sp.st==='idle'){X.sp={st:'wait',at:t+sw.oft*60000*(.6+Math.random()*.8)};this.keep()}
+else if(X.sp.st==='wait'&&t>=X.sp.at&&X.p.st!=='run'&&!this.busy){X.sp={st:'run',t0:t,t1:t+sw.min*60000,c0:this.seq,n:sw.n};
+this.ev('info','Überraschungs-Sprint!','Schafft ihr '+sw.n+' Bier in '+sw.min+' Minuten?','Die Zeit läuft ab jetzt',4500,true);this.keep()}
+else if(X.sp.st==='run'&&t>X.sp.t1){this.ev('fail','Sprint verpasst',Math.max(0,this.seq-X.sp.c0)+' von '+X.sp.n+' Bier in '+sw.min+' Minuten','',3800);X.sp={st:'idle'};this.keep()}
+// Schaetzfrage und Abstimmung: Zeitfenster, Stand in der Datenbank (ginfo), Tipps und Stimmen laden
+var S=G.schaetz.on?gWin(G.schaetz.start,G.schaetz.stop,G.schaetz.end,t):null,A=G.abst.on?gWin(G.abst.start,G.abst.end,G.abst.end,t):null,op=abOpts();
+this.sW=S;this.aW=A;
+if(demo){if(S&&this.gtR!==S.r){this.gtR=S.r;this.gt=[{n:'Udo',v:120,at:1},{n:'Anna',v:45,at:2},{n:'Tim',v:140,at:3}]}if(A&&this.vtR!==A.r){this.vtR=A.r;this.vt=[0,0,1,0,0,1,0]}}
+if(S&&S.ph==='done'&&X.sDone!==S.r&&(demo||this.gtR===S.r)){X.sDone=S.r;c=this.beersIn(S.S,S.E);var bw=null;
+for(i=0;i<this.gt.length;i++){n=this.gt[i];if(this.gtR===S.r&&(!bw||Math.abs(n.v-c)<Math.abs(bw.v-c)||(Math.abs(n.v-c)===Math.abs(bw.v-c)&&n.at<bw.at)))bw=n}
+X.sWin=bw?{n:bw.n,v:bw.v,c:c,r:S.r}:{n:'',v:0,c:c,r:S.r};
+if(bw)this.ev('jub','Schätzfrage',bw.n+' gewinnt mit '+bw.v+' Bier','Gezapft wurden '+c+' Bier zwischen '+hhmm(S.S)+' und '+hhmm(S.E)+' Uhr',7000,true);this.keep()}
+if(A&&A.ph==='done'&&X.aDone!==A.r&&(demo||this.vtR===A.r)){X.aDone=A.r;var rs=this.votes(op);X.aRes=rs.n?{w:rs.w,p:rs.p,n:rs.n,r:A.r}:{w:'',p:0,n:0,r:A.r};
+if(rs.n)this.ev('win','Abstimmung',G.abst.q,'Ergebnis: '+rs.w+' ('+rs.p+' %)',6500,true);this.keep()}
+if(!demo&&cfg&&tvOn()&&Date.now()-this.gInfoT>5000){want={};
+if(S&&S.ph!=='wait')want.s={r:S.r,o:S.ph==='open',e:S.E,p:S.P};
+if(A&&A.ph!=='wait'&&op.length>1){want.a={r:A.r,o:A.ph==='open',e:A.E,q:String(G.abst.q||'Abstimmung').slice(0,60)};for(i=0;i<op.length;i++)want.a['a'+(i+1)]=op[i]}
+js=JSON.stringify(want);if(js!==this.gInfo&&(G.schaetz.on||G.abst.on||this.gInfo.length>2)){this.gInfoT=Date.now();
+dput('ginfo',want).then(function(){self.gInfo=js},function(){})}}
+if(tvOn()&&Date.now()-this.gtT>10000&&((S&&S.ph!=='wait')||(A&&A.ph!=='wait'))){this.gtT=Date.now();
+if(!demo&&cfg){if(S&&S.ph!=='wait')dget('gtips/'+S.r).then(function(o){var a=[],k;for(k in o||{})if(o[k]&&typeof o[k].n==='string'&&typeof o[k].v==='number')a.push({n:o[k].n.slice(0,18),v:o[k].v,at:+o[k].at||0});self.gt=a;self.gtR=S.r},function(){});
+if(A&&A.ph!=='wait')dget('votes/'+A.r).then(function(o){var a=[],k;for(k in o||{})if(o[k]&&typeof o[k].v==='number')a.push(o[k].v);self.vt=a;self.vtR=A.r},function(){})}}},
+beersIn:function(a,b){var i,c=0;for(i=0;i<this.times.length;i++)if(this.times[i]>=a&&this.times[i]<b)c++;return c},
+votes:function(op){var c=[],i,n=0,w=0;for(i=0;i<op.length;i++)c.push(0);if(this.vtR===(this.aW&&this.aW.r))for(i=0;i<this.vt.length;i++)if(this.vt[i]>=0&&this.vt[i]<op.length){c[this.vt[i]]++;n++}
+for(i=1;i<c.length;i++)if(c[i]>c[w])w=i;return{c:c,n:n,w:op[w]||'',p:n?Math.round(c[w]/n*100):0}},
 // Spielfeld rechts neben dem Diagramm: zeigt reihum die laufenden Spiele
-widget:function(t,j){var w=[],h='',z=this.z,f=this.f,k,i,d='';
+widget:function(t,j){var w=[],h='',z=this.z,f=this.f,k,i,d='',X=this.x,S=this.sW,A=this.aW,force='';
 if(G.ziel.on)w.push('ziel');if(G.fuss.on)w.push('fuss');if(G.rekord.on)w.push('rekord');if(G.tipp.on)w.push('tipp');
+if(G.prost.on)w.push('prost');if(G.sprint.on&&X.sp.st==='run')w.push('sprint');
+if(S&&(S.ph!=='wait'||S.S-t<6*3600000))w.push('schaetz');if(A&&abOpts().length>1&&(A.ph!=='wait'||A.S-t<6*3600000))w.push('abst');
+if(X.p.st==='run')force='prost';else if(X.sp.st==='run')force='sprint';
 $('tvgame').hidden=!w.length;$('tvchart').className=w.length?'tvchart narrow':'tvchart';
 $('tvct').textContent=w.length?'Biere je 10 Minuten':'Gezapfte Biere je 10 Minuten';
 if(!w.length||!tvOn())return;
 k=w[this.wi%w.length];
-if(w.length>1&&Date.now()-this.wt>(k==='tipp'&&this.tipOpen?20000:9000)){this.wt=Date.now();this.wi++;k=w[this.wi%w.length]}
+if(w.length>1&&Date.now()-this.wt>((k==='tipp'&&this.tipOpen)||((k==='schaetz'||k==='abst')&&((k==='schaetz'?S:A)||{}).ph==='open')?20000:9000)){this.wt=Date.now();this.wi++;k=w[this.wi%w.length]}
+if(force){k=force;for(i=0;i<w.length;i++)if(w[i]===force)this.wi=i}
 if(k==='ziel'){var fr=z.st==='run'?Math.max(0,(z.t1-t)/(z.t1-z.t0)):0;
 h='<h3><b>Rundenziel</b></h3><div class="gz"><svg viewBox="0 0 100 100"><circle class="r0" cx="50" cy="50" r="42"/><circle class="r1" cx="50" cy="50" r="42" stroke-dasharray="264" stroke-dashoffset="'+(264*(1-fr)).toFixed(1)+'"/></svg><div><b>'+(z.st==='run'?z.got:'–')+'</b><span>von '+(z.n||G.ziel.n)+'</span></div></div>';
 h+='<div class="gt">'+(z.st==='run'?'<p><b>'+mmss(z.t1-t)+'</b><span>Minuten bleiben</span></p><p><span>Ziel: '+z.n+' Bier in '+G.ziel.min+' Minuten</span></p>'
@@ -2181,11 +2267,30 @@ else{var done=this.kegL0>0?1-j.liters/this.kegL0:0,pr=this.kegT0&&done>.05?(t-th
 h='<h3><b>Rekordjagd</b></h3><div class="gr"><p><span>Schnellstes Fass: '+(rk?hm(rk)+' Std.':'noch keins')+'</span></p><div class="rb"><i style="width:'+(rk/m2*100)+'%"></i></div>'
 +'<p><span>Dieses Fass: Kurs auf '+(pr?hm(pr):'–')+' Std.</span></p><div class="rb"><i class="me" style="width:'+(pr/m2*100).toFixed(1)+'%"></i></div>'
 +'<p class="rv"><b>'+(!pr?'Fass gerade angestochen':(!rk?'Das erste Fass setzt den Rekord':(pr<rk?Math.round((rk-pr)/60000)+' Minuten vor dem Rekord':Math.round((pr-rk)/60000)+' Minuten hinter dem Rekord')))+'</b></p></div>'}}
+else if(k==='prost'||k==='sprint'){var R=k==='prost'?X.p:X.sp,run=R.st==='run',got=run?Math.max(0,this.seq-R.c0):0,fr2=run?Math.max(0,(R.t1-t)/(R.t1-R.t0)):0,nx;
+h='<h3><b>'+(k==='prost'?'Prost-Runde':'Überraschungs-Sprint')+'</b></h3><div class="gz"><svg viewBox="0 0 100 100"><circle class="r0" cx="50" cy="50" r="42"/><circle class="r1" cx="50" cy="50" r="42" stroke-dasharray="264" stroke-dashoffset="'+(264*(1-fr2)).toFixed(1)+'"/></svg><div><b>'+(run?got:(X.pLast>=0?X.pLast:'–'))+'</b><span>'+(k==='sprint'?'von '+R.n:(run?'Bier':(X.pLast>=0?'beim letzten Mal':'Bier')))+'</span></div></div>';
+if(run)h+='<div class="gt"><p><b>'+mmss(R.t1-t)+'</b><span>Minuten bleiben</span></p><p><span>'+(k==='prost'?'Jetzt zapfen und anstoßen!':'Ziel: '+R.n+' Bier in '+G.sprint.min+' Minuten')+'</span></p></div>';
+else{nx=hmAt(t,'00:00')+(Math.floor((t-hmAt(t,'00:00'))/(G.prost.every*60000))+1)*G.prost.every*60000;h+='<div class="gt"><p><b>'+hhmm(nx)+'</b><span>nächste Runde</span></p><p><span>'+G.prost.dauer+' Minuten zählen</span></p></div>'}}
+else if(k==='schaetz'){var sc=S.ph==='wait'?0:this.beersIn(S.S,Math.min(t,S.E)),gl=this.gtR===S.r?this.gt:[],sv=X.sWin&&X.sWin.r===S.r?X.sWin:null;
+h='<h3><b>Schätzfrage: Wie viele Bier?</b></h3>';
+if(S.ph==='open'){h+='<div class="gtq">'+qrSvg(gUrl('s'))+'</div><div class="gtl"><p class="m"><span>Gezählt bis '+hhmm(S.E)+' Uhr</span></p>';
+for(i=0;i<Math.min(3,gl.length);i++)h+='<p><span>✓ '+esc(gl[gl.length-1-i].n)+'</span></p>';
+h+=(gl.length>3?'<p class="m"><span>und '+(gl.length-3)+' weitere</span></p>':(!gl.length?'<p class="m"><span>Noch keine Schätzung</span></p>':''))+'</div><div class="gtf"><span>Jetzt scannen! Bis '+hhmm(S.P)+' Uhr</span></div>'}
+else if(S.ph==='wait')h+='<div class="gf"><b>'+hhmm(S.S)+'</b></div><div class="gf2 sm"><span>Uhr: Dann erscheint hier der QR-Code zum Mitschätzen</span></div>';
+else if(S.ph==='closed')h+='<div class="gf"><b>'+sc+'</b></div><div class="gf2 sm"><span>Bier seit '+hhmm(S.S)+' Uhr · '+gl.length+(gl.length===1?' Schätzung':' Schätzungen')+' · Auswertung um '+hhmm(S.E)+' Uhr</span></div>';
+else h+='<div class="gf"><b>'+(sv?sv.c:sc)+'</b></div><div class="gf2 sm"><span>'+(sv&&sv.n?'Gewonnen hat '+esc(sv.n)+' mit '+sv.v+' Bier':'Bier zwischen '+hhmm(S.S)+' und '+hhmm(S.E)+' Uhr')+'</span></div>'}
+else if(k==='abst'){var op=abOpts(),rs=this.votes(op),mxv=1;for(i=0;i<rs.c.length;i++)mxv=Math.max(mxv,rs.c[i]);
+h='<h3><b>'+esc(G.abst.q||'Abstimmung')+'</b></h3>';
+if(A.ph==='wait')h+='<div class="gf"><b>'+hhmm(A.S)+'</b></div><div class="gf2 sm"><span>Uhr: Dann erscheint hier der QR-Code zum Abstimmen</span></div>';
+else{var bars='';for(i=0;i<op.length;i++)bars+='<p><span>'+esc(op[i])+'</span><em>'+(rs.n?Math.round(rs.c[i]/rs.n*100):0)+' %</em></p><div class="rb"><i class="me" style="width:'+(rs.c[i]/mxv*100).toFixed(1)+'%"></i></div>';
+if(A.ph==='open')h+='<div class="gtq">'+qrSvg(gUrl('a'))+'</div><div class="gab">'+bars+'</div><div class="gtf"><span>Bis '+hhmm(A.E)+' Uhr · '+rs.n+(rs.n===1?' Stimme':' Stimmen')+'</span></div>';
+else h+='<div class="gab wide">'+bars+'</div><div class="gtf wide"><span>'+(rs.n?'Ergebnis: '+esc(rs.w)+' ('+rs.p+' %) · '+rs.n+(rs.n===1?' Stimme':' Stimmen'):'Keine Stimmen abgegeben')+'</span></div>'}}
 else{var tp=this.tips.slice().sort(function(a,b){return a.t-b.t});
-h='<h3><b>Wann ist das Fass leer?</b></h3><div class="gtq">'+qrSvg(tipUrl())+'</div><div class="gtl">';
+var tw=this.tW;h='<h3><b>Wann ist das Fass leer?</b></h3>'+(tw&&tw.ph==='wait'&&!this.win?'<div class="gf"><b>'+hhmm(tw.S)+'</b></div><div class="gf2"><span>Uhr: Dann erscheint hier der QR-Code zum Mittippen</span></div>':'<div class="gtq">'+qrSvg(tipUrl())+'</div><div class="gtl">');
+if(!(tw&&tw.ph==='wait'&&!this.win)){
 for(i=0;i<Math.min(4,tp.length);i++)h+='<p><b>'+hhmm(tp[i].t)+'</b><span>'+esc(tp[i].n)+'</span></p>';
 h+=(tp.length>4?'<p class="m"><span>und '+(tp.length-4)+' weitere</span></p>':(!tp.length?'<p class="m"><span>Noch kein Tipp</span></p>':''))+'</div><div class="gtf"><span>'
-+(this.win?'Gewonnen hat '+esc(this.win.n)+' mit '+hhmm(this.win.t)+' Uhr':(this.tipOpen?'Jetzt scannen und mittippen!':(tp.length?tp.length+(tp.length===1?' Tipp':' Tipps')+', Annahme geschlossen':'Annahme geschlossen')))+'</span></div>'}
++(this.win?'Gewonnen hat '+esc(this.win.n)+' mit '+hhmm(this.win.t)+' Uhr':(this.tipOpen?'Jetzt scannen und mittippen!'+(tw?' Tippschluss '+hhmm(tw.P)+' Uhr':''):(tp.length?tp.length+(tp.length===1?' Tipp':' Tipps')+', Annahme geschlossen':'Annahme geschlossen')))+'</span></div>'}}
 if($('gw').getAttribute('data-h')!==h){$('gw').innerHTML=h;$('gw').setAttribute('data-h',h)}
 for(i=0;i<w.length;i++)d+='<i'+(i===this.wi%w.length?' class="on"':'')+'></i>';$('gdots').innerHTML=w.length>1?d:''}};
 function tipUrl(){return location.href.split('#')[0].split('?')[0]+'?tipp=1'+(theme!=='verein'?'&design='+theme:'')}
@@ -2202,6 +2307,8 @@ setInterval(function(){if(demo||!cfg||document.hidden||tipMode)return;if(Date.no
 // ---------- Spiele einstellen (Handy, nur Admin) ----------
 function stp(label,path,min,max,step,unit){var p=path.split('.'),v=p[0]==='x'?G.flash:G[p[0]][p[1]];
 return '<div class="stp"><span>'+label+'</span><button type="button" data-k="'+path+'" data-d="'+(-step)+'" data-min="'+min+'" data-max="'+max+'" aria-label="weniger">−</button><b>'+v+(unit||'')+'</b><button type="button" data-k="'+path+'" data-d="'+step+'" data-min="'+min+'" data-max="'+max+'" aria-label="mehr">+</button></div>'}
+function tmi(label,path){var p=path.split('.');return '<div class="stp"><span>'+label+'</span><input class="sin tmi" type="time" data-tm="'+path+'" value="'+esc(G[p[0]][p[1]])+'" style="width:auto;margin:0;font-size:1rem"></div>'}
+function txi(label,path,max){var p=path.split('.');return '<label class="slab" style="margin-top:10px">'+label+'</label><input class="sin txi" type="text" maxlength="'+max+'" data-tx="'+path+'" value="'+esc(G[p[0]][p[1]])+'" style="font-size:1rem;margin-bottom:0">'}
 function tg(path,on){return '<button type="button" class="tog'+(on?' on':'')+'" data-t="'+path+'">'+(on?'An':'Aus')+'</button>'}
 function gameSheet(){var h='<p class="sp m" id="gsheet">Vorlage wählen oder jedes Spiel einzeln einstellen. Die TV-Ansicht übernimmt alles nach ein paar Sekunden.</p><div class="chips">',k,i,g,x;
 for(k in TPL)h+='<button type="button" data-tpl="'+k+'"'+(G.tpl===k?' class="on"':'')+'>'+TPL[k].name+'</button>';
@@ -2212,9 +2319,14 @@ if(k==='ticker')x=stp('Serie ab','ticker.sn',3,12,1,' Bier')+stp('innerhalb von'
 if(k==='jub')x=stp('Gefeiert wird jedes','jub.every',10,100,10,'. Bier')+'<label class="slab" for="jt" style="margin-top:10px">Text dazu</label><input class="sin" id="jt" type="text" maxlength="30" value="'+esc(g.text)+'" style="font-size:1rem;margin-bottom:0">';
 if(k==='rekord')x='<div class="chips" style="margin:8px 0 0"><button type="button" data-rk="stunde"'+(g.kind==='stunde'?' class="on"':'')+'>Meiste Bier in einer Stunde</button><button type="button" data-rk="fass"'+(g.kind==='fass'?' class="on"':'')+'>Schnellstes Fass</button></div>'
 +'<div class="stp"><span>Bisher: '+(GREC.h?GREC.h+' Bier in einer Stunde':'noch kein Stunden-Rekord')+(GREC.keg?', schnellstes Fass '+hm(GREC.keg)+' Std.':'')+'</span><button type="button" class="tog" id="grz">Zurücksetzen</button></div>';
-if(k==='tipp')x=stp('Annahme endet bei Füllstand','tipp.until',20,80,10,' %')+(demo?'':'<div class="stp"><span>Abgegebene Tipps ansehen, einzelne entfernen</span><button type="button" class="tog" id="gtl">Tipps</button></div>');
+if(k==='tipp')x='<div class="stp"><span>Feste Uhrzeiten statt Füllstand</span>'+tg('tipp.zeit',g.zeit)+'</div>'+(g.zeit?tmi('QR-Code ab','tipp.start')+tmi('Tippschluss','tipp.stop'):stp('Annahme endet bei Füllstand','tipp.until',20,80,10,' %'))+(demo?'':'<div class="stp"><span>Abgegebene Tipps ansehen, einzelne entfernen</span><button type="button" class="tog" id="gtl">Tipps</button></div>');
 if(k==='flaute')x=stp('Alarm nach','flaute.min',2,30,1,' Min.');
-if(k==='fuss')x=stp('Spieldauer','fuss.min',10,120,5,' Min.')+stp('Die Uhr trifft alle','fuss.gegner',1,15,1,' Min.')}
+if(k==='fuss')x=stp('Spieldauer','fuss.min',10,120,5,' Min.')+stp('Die Uhr trifft alle','fuss.gegner',1,15,1,' Min.');
+if(k==='glueck')x=stp('Irgendwo in den nächsten','glueck.max',10,100,5,' Bier')+txi('Text dazu','glueck.text',30);
+if(k==='prost')x=stp('Alle','prost.every',15,180,15,' Min.')+stp('Dauer','prost.dauer',2,10,1,' Min.');
+if(k==='sprint')x=stp('Aufgabe','sprint.n',3,30,1,' Bier')+stp('in','sprint.min',3,20,1,' Min.')+stp('ungefähr alle','sprint.oft',20,120,10,' Min.');
+if(k==='schaetz')x=tmi('QR-Code ab','schaetz.start')+tmi('Tippschluss','schaetz.stop')+tmi('Auswertung','schaetz.end')+'<p class="sp m" style="margin:8px 0 0">Gezählt werden die Bier zwischen Start und Auswertung. Den Tippschluss am besten früher legen als die Auswertung.</p>'+(demo?'':'<div class="stp"><span>Abgegebene Schätzungen ansehen</span><button type="button" class="tog" id="gsl">Schätzungen</button></div>');
+if(k==='abst')x=txi('Frage','abst.q',60)+txi('Antwort 1','abst.a1',24)+txi('Antwort 2','abst.a2',24)+txi('Antwort 3 (optional)','abst.a3',24)+txi('Antwort 4 (optional)','abst.a4',24)+tmi('Start','abst.start')+tmi('Ende','abst.end')}
 h+='<div class="grp"><div class="gh"><div>'+GNAME[k]+'<small>'+GSUB[k]+'</small></div>'+tg(k+'.on',g.on)+'</div>'+x+'</div>'}
 h+='<div class="grp"><div class="gh"><div>Hinweise<small>bleiben auch bei „Nur Statistik“ möglich</small></div></div>'
 +'<div class="stp"><span>Warnung bei den letzten 10 Bier</span>'+tg('hints.last10',G.hints.last10)+'</div><div class="stp"><span>Schätzung „Fass leer ca. … Uhr“</span>'+tg('hints.eta',G.hints.eta)+'</div>'
@@ -2228,17 +2340,31 @@ if(b.getAttribute('data-tpl')){setTpl(b.getAttribute('data-tpl'));gameSheet()}
 else if(b.getAttribute('data-rk')){G.rekord.kind=b.getAttribute('data-rk');GAME.recT=0;G.tpl='';gSave();gameSheet()}
 else if(b.id==='grz'){b.disabled=true;clearTimeout(gRecT);gRecDirty=false;(demo?Promise.resolve():dput('grec',{h:0,keg:0})).then(function(){GREC.h=0;GREC.keg=0;GAME.recT=0;gameSheet();note('','Die Rekorde sind zurückgesetzt.')},function(){b.disabled=false;note('Das hat nicht geklappt. Bitte das Internet prüfen.','')})}
 else if(b.id==='gtl')tipList()
+else if(b.id==='gsl')schList()
 else if(b.getAttribute('data-t')){p=b.getAttribute('data-t').split('.');G[p[0]][p[1]]=!G[p[0]][p[1]];if(p[1]==='on'){G.tpl='';GAME.reset()}gSave();gameSheet()}
 else if(b.getAttribute('data-k')){p=b.getAttribute('data-k').split('.');
 if(p[0]==='x')G.flash=Math.max(1,Math.min(6,G.flash+(+b.getAttribute('data-d'))));
 else{v=G[p[0]][p[1]]+(+b.getAttribute('data-d'));G[p[0]][p[1]]=Math.max(+b.getAttribute('data-min'),Math.min(+b.getAttribute('data-max'),v));if(p[0]==='ziel'||p[0]==='fuss')GAME.reset()}
 gSave();gameSheet()}};
-if($('jt'))$('jt').oninput=function(){G.jub.text=this.value.slice(0,30);gSave()}}
+if($('jt'))$('jt').oninput=function(){G.jub.text=this.value.slice(0,30);gSave()};
+var q=document.querySelectorAll('.sheet .tmi,.sheet .txi'),qi;for(qi=0;qi<q.length;qi++){q[qi].onchange=q[qi].oninput=function(){var tm=this.getAttribute('data-tm'),p=(tm||this.getAttribute('data-tx')).split('.');
+if(tm){if(!HMRE.test(this.value))return;if(G[p[0]][p[1]]===this.value)return;G[p[0]][p[1]]=this.value}else G[p[0]][p[1]]=this.value.slice(0,+this.getAttribute('maxlength'));gSave()}}}
+// Abgegebene Schaetzungen ansehen und einzelne entfernen
+function schList(msg){var g,W=gWin(G.schaetz.start,G.schaetz.stop,G.schaetz.end,Date.now());sheet('Schätzungen','<p class="sp m">Lade …</p>',gameSheet);g=gen;
+dget('gtips/'+W.r).then(function(o){if(g!==gen)return;var a=[],k,h,i;for(k in o||{})if(o[k]&&typeof o[k].n==='string')a.push({u:k,n:o[k].n,v:o[k].v});a.sort(function(x,y){return x.v-y.v});
+h='<p class="sp m" id="slist">'+(W.ph==='wait'?'Die Schätzfrage beginnt um '+hhmm(W.S)+' Uhr.':a.length+(a.length===1?' Schätzung':' Schätzungen')+' für '+hhmm(W.S)+' bis '+hhmm(W.E)+' Uhr.')+'</p>';
+for(i=0;i<a.length;i++)h+='<div class="stp"><span><b style="min-width:0">'+a[i].v+' Bier</b> &nbsp;'+esc(a[i].n)+'</span><button type="button" class="tog" data-u="'+esc(a[i].u)+'">Entfernen</button></div>';
+sheet('Schätzungen',h,gameSheet);if(msg)note('',msg);
+$('ovc').onclick=function(e){var b=e.target,u=$('slist')&&b.getAttribute&&b.getAttribute('data-u');if(!u||!/^[A-Za-z0-9_-]+$/.test(u))return;b.disabled=true;
+ddel('gtips/'+W.r+'/'+u).then(function(){schList('Die Schätzung ist entfernt.')},function(){b.disabled=false;note('Das hat nicht geklappt.','')})}},
+function(){if(g===gen)note('Keine Verbindung. Bitte das Internet prüfen.','')})}
 function gameOpen(){sheet('Spiele','<p class="sp m">Lade …</p>');var g=gen;gLoad().then(function(){if(g!==gen)return;gameSheet();tipTidy()})}
 // Tipps alter Faesser aus der Datenbank entfernen (aelter als zwei Tage)
 function tipTidy(){if(demo)return;dget('tips','shallow=true').then(function(o){var d={},n=0,k,cut=bk(Date.now())-288;
 for(k in o||{})if(/^r\d+$/.test(k)&&+k.slice(1)<cut){d['tips/'+k]=null;n++}
-if(n)dput('',d,'PATCH').catch(function(){})},function(){})}
+if(n)dput('',d,'PATCH').catch(function(){})},function(){});
+['gtips','votes'].forEach(function(p){dget(p,'shallow=true').then(function(o){var d={},n=0,k,cut=Math.floor(Date.now()/60000)-2880;
+for(k in o||{})if(/^r\d+$/.test(k)&&+k.slice(1)<cut){d[p+'/'+k]=null;n++}if(n)dput('',d,'PATCH').catch(function(){})},function(){})})}
 // Abgegebene Tipps der laufenden Runde: ansehen und einzelne entfernen (falls jemand Unsinn als Namen eintraegt)
 function tipList(msg){var g;sheet('Tipps','<p class="sp m">Lade …</p>',gameSheet);g=gen;
 dget('tipinfo').then(function(i){if(!i||typeof i.r!=='string'||!/^r\d+$/.test(i.r)){var e=[];e.r='';e.o=false;return e}return tipFetch(i.r).then(function(a){a.o=i.o===true;return a})}).then(function(a){if(g!==gen)return;
@@ -2307,7 +2433,7 @@ function fernTick(){if(!FERN||demo||!cfg||!tvOn()||fernBusy)return;fernBusy=true
 dget('fern/'+FERN+'/cmd').then(function(c){
 if(c&&typeof c.n==='number'){if(fernN===null)fernN=c.n;else if(c.n!==fernN){fernN=c.n;fernDo(String(c.k||''),String(c.v||''))}}
 else if(fernN===null)fernN=0;
-var st={scr:fernScr(),d:String(fixedDesign()||tvTheme).slice(0,12),fx:!!fixedDesign(),g:(TPL[G.tpl]?G.tpl:'c:'+GLIST.map(function(k){return G[k].on?'1':'0'}).join('')).slice(0,12),ga:!!(can(3)&&!SIM&&gReady)},js=JSON.stringify(st);
+var st={scr:fernScr(),d:String(fixedDesign()||tvTheme).slice(0,12),fx:!!fixedDesign(),g:(TPL[G.tpl]?G.tpl:'x:'+parseInt(GLIST.map(function(k){return G[k].on?'1':'0'}).join(''),2).toString(16)).slice(0,12),ga:!!(can(3)&&!SIM&&gReady)},js=JSON.stringify(st);
 if(js===fernLast&&Date.now()-fernLastT<25000)return;
 st.t={'.sv':'timestamp'};return dput('fern/'+FERN+'/tv',st).then(function(){fernLast=js;fernLastT=Date.now()})})
 .catch(function(){}).then(function(){fernBusy=false})}
@@ -2339,6 +2465,35 @@ dput('tips/'+i.r+'/'+AU.uid,{n:n,t:d.getTime(),at:{'.sv':'timestamp'}}).then(fun
 $('tipp').textContent='Du kannst deinen Tipp ändern, solange die Annahme offen ist.';$('tipok').textContent='Danke, '+n+'! Dein Tipp '+v+' Uhr ist dabei. Der Fernseher zeigt am Ende, wer am nächsten lag.';$('tipok').hidden=false},
 function(e){$('tipgo').disabled=false;if(e&&e.message==='401'){tipInfo=null;tipShow('Die Annahme ist inzwischen geschlossen.')}else{$('tiperr').textContent='Das hat nicht geklappt. Bitte das Internet prüfen.';$('tiperr').hidden=false}})};
 $('tipre').onclick=tipBoot;
+var GQ=(/[?&]g=([sa])(&|$)/.exec(Q)||[])[1]||'',gInfo=null;
+function gastShow(msg,okText){var i=gInfo&&gInfo[GQ],open=!!(i&&i.o===true&&typeof i.r==='string'),k,h='',my=-1;
+$('tipc').hidden=false;$('app').hidden=true;$('gate').hidden=true;
+$('tipc').querySelector('h2').textContent=GQ==='s'?'Schätzfrage: Wie viele Bier?':((i&&i.q)||'Abstimmung');
+if(GQ==='s')$('tipp').textContent=msg||(open?'Wie viele Bier werden bis '+hhmm(i.e)+' Uhr gezapft? Trag deinen Namen und deine Schätzung ein. Wer am nächsten liegt, gewinnt. Tippschluss: '+hhmm(i.p)+' Uhr.':'Gerade läuft keine Schätzfrage, oder die Annahme ist schon geschlossen.');
+else $('tipp').textContent=msg||(open?'Tippe auf deine Antwort. Bis '+hhmm(i.e)+' Uhr kannst du sie noch ändern.':'Gerade läuft keine Abstimmung, oder sie ist schon vorbei.');
+$('tipf').hidden=GQ!=='s'||!open||!!msg;
+try{var ms=localStorage.getItem('bierwaage.stimme.'+(i&&i.r));if(ms!==null&&ms!=='')my=+ms}catch(e){}
+if(GQ==='a'&&open&&!msg){for(k=1;k<=4;k++)if(typeof i['a'+k]==='string')h+='<button type="button" class="btn'+(my===k-1?'':' sec')+'" data-v="'+(k-1)+'" style="display:block;width:100%;margin-top:10px">'+esc(i['a'+k])+(my===k-1?' ✓':'')+'</button>'}
+$('tipv').innerHTML=h;$('tipv').hidden=!h;
+$('tipok').textContent=okText||'';$('tipok').hidden=!okText;$('tipre').hidden=open&&!msg}
+function gastBoot(){$('tipc').hidden=false;$('app').hidden=true;$('tipp').textContent='Einen Moment …';$('tipf').hidden=true;$('tipre').hidden=true;$('tipv').hidden=true;
+if(GQ==='s'){$('tipt').type='number';$('tipt').setAttribute('inputmode','numeric');$('tipt').min='0';$('tipt').max='9999';$('tipt').previousElementSibling.textContent='Deine Schätzung (Anzahl Bier)';$('tipgo').textContent='Schätzung abgeben'}
+if(!konfOk()){gastShow('Die Seite ist noch nicht eingerichtet.');return}
+token().then(function(){return dget('ginfo')}).then(function(i){gInfo=i||{};gastShow();
+try{var n=localStorage.getItem('bierwaage.tippname');if(n)$('tipn').value=n}catch(e){}},
+function(e){var s=(e&&e.message)||'';gastShow(/^auth:/.test(s)?'Die Anmeldung hat nicht geklappt. Bitte später noch einmal versuchen.':s==='401'?'Dieses Spiel ist hier noch nicht eingerichtet.':'Keine Verbindung. Bitte das Internet prüfen und neu laden.')})}
+if(GQ){$('tipre').onclick=gastBoot;
+$('tipgo').onclick=function(){var n=$('tipn').value.replace(/\s+/g,' ').replace(/^ | $/g,'').slice(0,18),v=$('tipt').value,i=gInfo&&gInfo.s;
+if(!n){$('tiperr').textContent='Bitte deinen Namen eintragen.';$('tiperr').hidden=false;return}
+if(!/^\d{1,4}$/.test(v)){$('tiperr').textContent='Bitte eine Zahl eintragen (zum Beispiel 120).';$('tiperr').hidden=false;return}
+$('tiperr').hidden=true;$('tipgo').disabled=true;try{localStorage.setItem('bierwaage.tippname',n)}catch(e){}
+dput('gtips/'+i.r+'/'+AU.uid,{n:n,v:+v,at:{'.sv':'timestamp'}}).then(function(){$('tipgo').disabled=false;
+$('tipp').textContent='Du kannst deine Schätzung bis '+hhmm(i.p)+' Uhr noch ändern.';$('tipok').textContent='Danke, '+n+'! Deine Schätzung '+(+v)+' Bier ist dabei. Der Fernseher zeigt um '+hhmm(i.e)+' Uhr, wer am nächsten lag.';$('tipok').hidden=false},
+function(e){$('tipgo').disabled=false;if(e&&e.message==='401'){gInfo=null;gastShow('Die Annahme ist inzwischen geschlossen.')}else{$('tiperr').textContent='Das hat nicht geklappt. Bitte das Internet prüfen.';$('tiperr').hidden=false}})};
+$('tipv').onclick=function(e){var b=e.target.closest?e.target.closest('button'):null,i=gInfo&&gInfo.a,v;if(!b||!i)return;v=+b.getAttribute('data-v');b.disabled=true;
+dput('votes/'+i.r+'/'+AU.uid,{v:v,at:{'.sv':'timestamp'}}).then(function(){try{localStorage.setItem('bierwaage.stimme.'+i.r,String(v))}catch(x){}
+gastShow('',  'Danke! Deine Stimme: '+i['a'+(v+1)]+'. Das Ergebnis siehst du live am Fernseher.')},
+function(x){b.disabled=false;if(x&&x.message==='401'){gInfo=null;gastShow('Die Abstimmung ist inzwischen vorbei.')}else gastShow('','Das hat nicht geklappt. Bitte das Internet prüfen.')})}}
 
 // ---------- Verlauf (nur Admins, ab fw 9) ----------
 // Die Waage meldet jede Stunde ihren Zaehlerstand (log/h<Stunde seit 1970> = Liter seit Beginn). Wie viel in einer Stunde
@@ -2436,11 +2591,11 @@ var o={},k;for(k in HVD){var n=+k.slice(1);if(n>=A-1&&n<B)o[k]=HVD[k]}return o}
 // ---------- Neue Fassung der Seite von selbst laden ----------
 // Handys und Fernseher halten eine alte Seite sonst noch eine Weile im Zwischenspeicher fest. Die Seite fragt deshalb
 // beim Start (und danach alle 30 Minuten) am Zwischenspeicher vorbei nach, ob es eine neuere Fassung gibt, und laedt sie.
-var VER='e8.202612111100';
+var VER='e9.202612111300';
 function verCheck(){if(demo||!/^https?:/.test(location.protocol))return;
 fetch(location.pathname+'?frisch='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){
 var m=/var VER='([A-Za-z0-9._-]+)'/.exec(t);if(!m||m[1]===VER)return;
-if(!$('ov').hidden||waiting||(tipMode&&!$('tipf').hidden)){setTimeout(verCheck,60000);return}           // nicht mitten in einer Eingabe
+if(!$('ov').hidden||waiting||(tipMode&&(!$('tipf').hidden||!$('tipv').hidden))){setTimeout(verCheck,60000);return}           // nicht mitten in einer Eingabe
 var q=(location.search||'').replace(/^\?/,'').split('&'),o=[],i,tried=false;
 for(i=0;i<q.length;i++){if(!q[i])continue;if(q[i].indexOf('v=')===0){if(q[i]==='v='+m[1])tried=true}else o.push(q[i])}
 if(tried)return;                                                          // schon versucht: nicht im Kreis laden
@@ -2454,7 +2609,7 @@ setTimeout(verCheck,2500);setInterval(verCheck,1800000);
 (function(){var m=/[?&]design=([a-z]+)(&|$)/.exec(Q),saved=null,fest=null;if(m&&!THEMES[m[1]])m=null;
 try{saved=localStorage.getItem(TKEY);fest=localStorage.getItem(DKEY)}catch(e){fest=''}
 tvTheme=m?m[1]:(THEMES[saved]?saved:'verein');pickOK=!m;
-if(tipMode){setTheme(m?m[1]:'verein');tipBoot();return}
+if(tipMode){setTheme(m?m[1]:'verein');if(GQ)gastBoot();else tipBoot();return}
 if(demo){setTheme('verein');view();stats();if(tvOn()){if(!m)openPick(true);else adminTvStart()}else splash();return}
 setTheme(THEMES[fest]?fest:'verein');stats();
 if(fest===null&&konfOk()){waitFirst=true;document.documentElement.className+=' wait'}else if(theme==='verein')splash();

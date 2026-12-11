@@ -107,13 +107,16 @@ var THEMES=[['klar','Klar','linear-gradient(135deg,#fbfaf7,#e9e6df)',1],
  ['schuetzen','Schützenfest','linear-gradient(135deg,#7a1428,#3d0a16);box-shadow:inset 0 -3px 0 #d8b25a',0],
  ['disco','Disco','radial-gradient(circle at 50% 0,#ff3d9a 0,transparent 55%),#170a26',0],
  ['party','Party','linear-gradient(135deg,#ff3d8b,#7b2ff7 55%,#ffc531)',0]];
-var GAMES=[['stat','Nur Statistik','ruhige Anzeige ohne Spiele','0 Spiele'],['ruhig','Ruhiger Abend','Zapf-Ticker und Jubiläumsbier','2 Spiele'],
- ['fest','Vereinsfest','die volle Runde für einen langen Abend','6 Spiele'],['alles','Alles an','alle Spiele, auch der Fußball-Modus','7 Spiele'],['eigen','Eigene Auswahl','du tippst die Spiele einzeln an','']];
+var GAMES=[['stat','Nur Statistik','ruhige Anzeige ohne Spiele','0 Spiele'],['ruhig','Ruhiger Abend','Zapf-Ticker, Jubiläumsbier und Glücksbier','3 Spiele'],
+ ['fest','Vereinsfest','die volle Runde für einen langen Abend','8 Spiele'],['alles','Alles an','alle 12 Spiele zum Ausprobieren','12 Spiele'],['eigen','Eigene Auswahl','du tippst die Spiele einzeln an','']];
 var GL=[['ziel','Rundenziel','so viele Bier in dieser Zeit, sonst blinkt es rot'],['ticker','Zapf-Ticker','jedes Bier mit Nummer, Serien werden gefeiert'],
  ['jub','Jubiläumsbier','große Feier bei runden Nummern'],['rekord','Rekordjagd','heute gegen den bisherigen Rekord'],
  ['tipp','Tippspiel','Gäste tippen per QR-Code, wann das Fass leer ist'],['flaute','Flaute-Alarm','die Anzeige schläft ein, wenn nichts gezapft wird'],
- ['fuss','Fußball-Modus','Durst gegen Uhr, jedes Bier ein Tor']];
-var TPLB={stat:'0000000',ruhig:'0110000',fest:'1111110',alles:'1111111'},OWN=null;
+ ['fuss','Fußball-Modus','Durst gegen Uhr, jedes Bier ein Tor'],['glueck','Glücksbier','ein zufälliges Bier wird groß gefeiert'],
+ ['prost','Prost-Runde','zu festen Zeiten: wie viele Bier in wenigen Minuten?'],['sprint','Überraschungs-Sprint','ab und zu eine Blitz-Aufgabe mit Countdown'],
+ ['schaetz','Schätzfrage','Gäste schätzen per QR-Code (Zeiten in der App einstellen)'],['abst','Abstimmung','Gäste stimmen per QR-Code ab (Frage und Zeiten in der App)']];
+var TPLB={stat:'000000000000',ruhig:'011000010000',fest:'111111011000',alles:'111111111111'},OWN=null;
+function bitsOf(g){if(/^c:[01]+$/.test(g))return(g.slice(2)+'000000000000').slice(0,12);if(/^x:[0-9a-f]+$/.test(g)){var b=parseInt(g.slice(2),16).toString(2);while(b.length<12)b='0'+b;return b.slice(-12)}return ''}
 var PV='',AKEY='bierwaage.geraet',AU={uid:null,rt:null,tok:null,exp:0},auP=null,ST={},seen={t:0,at:0},pend={},queue=[],sending=false,seq=0;
 try{var a=JSON.parse(localStorage.getItem(AKEY)||'null');if(a&&typeof a.rt==='string'&&typeof a.uid==='string'){AU.uid=a.uid;AU.rt=a.rt}}catch(e){}
 
@@ -141,7 +144,7 @@ function draw(){var tv=ST.tv||{},i,h,t,cur=pend.d&&Date.now()-pend.dt<6000?pend.
  h='';for(i=0;i<THEMES.length;i++){t=THEMES[i];h+='<button type="button" class="th'+(t[0]===cur?' cur':'')+(t[0]==='vtk'?' wide':'')+'" data-t="'+t[0]+'"'+(tv.fx?' disabled':'')+
   '><span class="pv" style="background:'+t[2]+(t[3]?';color:#1b1d22':'')+'">0,5 L</span><strong>'+t[1]+'</strong></button>'}
  $('ths').innerHTML=h;$('thn').hidden=!tv.fx;
- var ga=tv.ga!==false,cb=/^c:[01]+$/.test(cg||'')?cg.slice(2):'',cgk=cb?'eigen':cg,j,nn;
+ var ga=tv.ga!==false,cb=bitsOf(cg||''),cgk=cb?'eigen':cg,j,nn;
  if(OWN&&!ga)OWN=null;
  h='';for(i=0;i<GAMES.length;i++){t=GAMES[i];nn=t[3];if(t[0]==='eigen'&&cb){nn=0;for(j=0;j<cb.length;j++)if(cb.charAt(j)==='1')nn++;nn=nn===1?'1 Spiel':nn+' Spiele'}
   h+='<button type="button" class="gm'+(t[0]===cgk&&!OWN?' cur':'')+'" data-g="'+t[0]+'"'+(ga?'':' disabled')+
@@ -158,7 +161,7 @@ function draw(){var tv=ST.tv||{},i,h,t,cur=pend.d&&Date.now()-pend.dt<6000?pend.
  var ths=$('ths').querySelectorAll('.th'),gms=$('gms').querySelectorAll('.gm');
  for(i=0;i<ths.length;i++)ths[i].onclick=function(){var v=this.getAttribute('data-t');pend.d=v;pend.dt=Date.now();pend.p=v;pend.pt=Date.now();send('look',v);draw()};
  for(i=0;i<gms.length;i++)gms[i].onclick=function(){var v=this.getAttribute('data-g');
-  if(v==='eigen'){if(OWN){OWN=null}else{var tg=(ST.tv||{}).g||'';OWN=/^c:[01]+$/.test(tg)?tg.slice(2):(TPLB[tg]||'0000000')}$('gms').innerHTML='';draw();return}
+  if(v==='eigen'){if(OWN){OWN=null}else{var tg=(ST.tv||{}).g||'';OWN=bitsOf(tg)||TPLB[tg]||'000000000000'}$('gms').innerHTML='';draw();return}
   OWN=null;pend.g=v;pend.gt=Date.now();send('games',v);draw()};
  if($('owngo')){var ob=$('own').querySelectorAll('input');for(i=0;i<ob.length;i++)ob[i].onchange=function(){var k=+this.getAttribute('data-o');OWN=OWN.slice(0,k)+(this.checked?'1':'0')+OWN.slice(k+1)};
   $('owngo').onclick=function(){var v='c:'+OWN;OWN=null;pend.g=v;pend.gt=Date.now();send('games',v);$('gms').innerHTML='';draw()}}}
