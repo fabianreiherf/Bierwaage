@@ -78,6 +78,7 @@ footer{text-align:center;font-size:12px;color:#8a92a6;padding:18px 10px 26px}
 <div id="gms"></div>
 <button type="button" class="gm" id="optb" hidden><span><b>Spiele einstellen</b><small>Zeiten, Frage, Antworten und mehr</small></span><i>›</i></button>
 <div id="optp" hidden></div>
+<button type="button" class="gm" id="allb" hidden><span><b>Alles zurücksetzen</b><small>„Bier gezapft“, Diagramm, alle Spiele und Rekorde auf 0</small></span><i>0</i></button>
 <button type="button" class="gm" id="gresb" hidden><span><b>Spiele neu starten</b><small>z. B. Fußball-Modus, Rundenziel und Prost-Runde wieder bei 0</small></span><i>↺</i></button>
 <button type="button" class="gm" id="zerob" hidden><span><b>„Bier gezapft“ auf 0 setzen</b><small>z. B. nach dem Anschließen eines angebrochenen Fasses</small></span><i>0</i></button>
 
@@ -189,7 +190,7 @@ function draw(){var tv=ST.tv||{},i,h,t,cur=pend.d&&Date.now()-pend.dt<6000?pend.
   if(t[0]==='eigen'&&OWN){h+='<div id="own">';for(j=0;j<GL.length;j++)h+='<label><input type="checkbox" data-o="'+j+'"'+(OWN.charAt(j)==='1'?' checked':'')+'><span><b>'+GL[j][1]+'</b><small>'+GL[j][2]+'</small></span></label>';
    h+='<button type="button" id="owngo">Diese Spiele nehmen</button></div>'}}
  if(!document.getElementById('own')||!OWN)$('gms').innerHTML=h;
- $('optb').hidden=!ga;$('zerob').hidden=!ga;$('gresb').hidden=!ga;if(!ga&&OPTON){OPTON=false;$('optp').hidden=true}$('optb').className='gm'+(OPTON?' cur':'');
+ $('optb').hidden=!ga;$('zerob').hidden=!ga;$('gresb').hidden=!ga;$('allb').hidden=!ga;if(!ga&&OPTON){OPTON=false;$('optp').hidden=true}$('optb').className='gm'+(OPTON?' cur':'');
  var known=!!cb;for(i=0;i<GAMES.length;i++)if(GAMES[i][0]===cg)known=true;
  $('gmn').textContent=!ga?'Die Spiele kann nur ein Fernseher umstellen, der als Admin gekoppelt ist.':(cg&&!known?'Gerade gelten eigene Einstellungen aus der App.':'');$('gmn').hidden=!$('gmn').textContent;
  var pv=/^p:/.test(tv.scr||'')?tv.scr.slice(2):'',w=tv.scr==='design'||tv.scr==='games'||!!pv;$('wait').hidden=!w||!online();
@@ -220,6 +221,7 @@ else if(!ID)fail('Dieser Link ist unvollständig. Scanne den kleinen QR-Code am 
 else{
  var bs=document.querySelectorAll('[data-k]'),i;for(i=0;i<bs.length;i++)bs[i].onclick=function(){send(this.getAttribute('data-k'))};
  $('go').onclick=function(){send('go')};
+ $('allb').onclick=function(){if(confirm('Wirklich ALLES zurücksetzen? „Bier gezapft“, Diagramm, alle Spiele und die Rekorde stehen danach auf 0.')){send('allreset','1');$('warn').textContent='Erledigt. Am Fernseher steht gleich alles auf 0.';$('warn').hidden=false;setTimeout(function(){$('warn').hidden=true},5000)}};
  $('gresb').onclick=function(){if(confirm('Alle laufenden Spiele neu starten? Zum Beispiel Fußball-Modus, Rundenziel und Prost-Runde beginnen wieder bei 0.')){send('greset','1');$('warn').textContent='Erledigt. Die Spiele am Fernseher starten neu.';$('warn').hidden=false;setTimeout(function(){$('warn').hidden=true},5000)}};
  $('zerob').onclick=function(){if(confirm('„Bier gezapft“ und das Diagramm am Fernseher wirklich auf 0 setzen?')){send('zero','1');$('warn').textContent='Erledigt. Der Fernseher zeigt gleich 0 Bier gezapft.';$('warn').hidden=false;setTimeout(function(){$('warn').hidden=true},5000)}};
  $('optb').onclick=function(){OPTON=!OPTON;$('optp').hidden=!OPTON;if(OPTON)optDraw();draw()};
@@ -234,6 +236,12 @@ else{
 document.addEventListener('touchmove',function(e){if(e.touches.length>1||(e.scale&&e.scale!==1))e.preventDefault()},{passive:false});
 var last=0;document.addEventListener('touchend',function(e){var t=Date.now();if(t-last<350&&!(e.target.closest&&e.target.closest('button,input,label,a,select,textarea')))e.preventDefault();last=t},{passive:false});
 document.addEventListener('dblclick',no,{passive:false})})();
+</script>
+<script>
+// Selbst-Aktualisierung: neue Version der Fernbedienung automatisch laden
+var FVER='f20261211174359';(function(){function chk(){fetch(location.pathname+'?frisch='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){
+var m=/var FVER='([a-z0-9]+)'/.exec(t);if(!m||m[1]===FVER)return;if(location.search.indexOf('v='+m[1])>=0)return;if(document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;
+location.replace(location.pathname+'?v='+m[1]+location.hash)}).catch(function(){})}setTimeout(chk,2000);setInterval(chk,300000)})();
 </script>
 </body>
 </html>
