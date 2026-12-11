@@ -36,6 +36,12 @@ h2{font-size:15px;text-transform:uppercase;letter-spacing:.06em;color:#5b6475;ma
 #own label{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid #eef0f5;cursor:pointer}
 #own label:last-of-type{border-bottom:0}#own input{width:24px;height:24px;flex:none;accent-color:#2a44b8}
 #own b{display:block;font-size:15px}#own small{display:block;font-size:12.5px;color:#5b6475;margin-top:2px}
+#optp{background:#fff;border-radius:14px;padding:4px 14px 14px;margin:-2px 0 12px;box-shadow:0 0 0 3px #2a44b8}
+#optp h3{margin:16px 0 4px;font-size:16px}#optp .orow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid #eef0f5;font-size:14.5px}
+#optp .orow input{font:inherit;font-size:16px;padding:8px 10px;border:1px solid #cfd5e2;border-radius:10px;background:#f6f8fc;color:#141a3a}
+#optp .orow input[type=number]{width:84px;text-align:right}#optp .orow input[type=time]{width:120px}#optp .orow.tx{display:block}#optp .orow.tx input{display:block;width:100%;box-sizing:border-box;margin-top:6px}
+#optp .orow input[type=checkbox]{width:24px;height:24px;accent-color:#2a44b8}#optp .hint{font-size:12.5px;color:#5b6475;margin:6px 0 0}
+#optsave{width:100%;margin-top:14px;border:0;border-radius:12px;padding:14px;background:#2a44b8;color:#fff;font:inherit;font-size:16px;font-weight:800;cursor:pointer}
 #owngo{width:100%;margin-top:8px;border:0;border-radius:12px;padding:14px;background:#2a44b8;color:#fff;font:inherit;font-size:16px;font-weight:800;cursor:pointer}
 .gm i{margin-left:auto;font-style:normal;font-weight:800;color:#2a44b8;white-space:nowrap;font-size:14px}
 button:disabled{opacity:.45;cursor:default}
@@ -69,6 +75,8 @@ footer{text-align:center;font-size:12px;color:#8a92a6;padding:18px 10px 26px}
 <h2>Spiele für heute</h2>
 <div class="note" id="gmn" hidden></div>
 <div id="gms"></div>
+<button type="button" class="gm" id="optb" hidden><span><b>Spiele einstellen</b><small>Zeiten, Frage, Antworten und mehr</small></span><i>›</i></button>
+<div id="optp" hidden></div>
 
 <h2>Steuerung</h2>
 <div class="pad">
@@ -116,6 +124,32 @@ var GL=[['ziel','Rundenziel','so viele Bier in dieser Zeit, sonst blinkt es rot'
  ['prost','Prost-Runde','zu festen Zeiten: wie viele Bier in wenigen Minuten?'],['sprint','Überraschungs-Sprint','ab und zu eine Blitz-Aufgabe mit Countdown'],
  ['schaetz','Schätzfrage','Gäste schätzen per QR-Code (Zeiten in der App einstellen)'],['abst','Abstimmung','Gäste stimmen per QR-Code ab (Frage und Zeiten in der App)']];
 var TPLB={stat:'000000000000',ruhig:'011000010000',fest:'111111011000',alles:'111111111111'},OWN=null;
+var OPTS={ziel:[['n','n','Anzahl Bier',''],['min','n','in Minuten','']],jub:[['every','n','Gefeiert wird jedes','. Bier'],['text','s30','Text dazu','']],
+ tipp:[['zeit','b','Feste Uhrzeiten statt Füllstand',''],['start','t','QR-Code ab',''],['stop','t','Tippschluss',''],['until','n','Sonst: Annahme endet bei Füllstand (%)','']],
+ flaute:[['min','n','Alarm nach Minuten','']],fuss:[['min','n','Spieldauer in Minuten','']],glueck:[['max','n','Irgendwo in den nächsten Bier',''],['text','s30','Text dazu','']],
+ prost:[['every','n','Alle wie viele Minuten',''],['dauer','n','Dauer in Minuten','']],sprint:[['n','n','Aufgabe: Anzahl Bier',''],['min','n','in Minuten',''],['oft','n','Ungefähr alle wie viele Minuten','']],
+ schaetz:[['start','t','QR-Code ab',''],['stop','t','Tippschluss',''],['end','t','Auswertung','']],
+ abst:[['q','s60','Frage',''],['a1','s24','Antwort 1',''],['a2','s24','Antwort 2',''],['a3','s24','Antwort 3 (optional)',''],['a4','s24','Antwort 4 (optional)',''],['start','t','Start',''],['end','t','Ende','']]},OPTON=false;
+function esc(x){return String(x).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function optDraw(){var o=ST.opt||{},tv=ST.tv||{},b=bitsOf(tv.g||'')||TPLB[tv.g]||'',h='',i,j,f,k,v,n=0;
+ if(!o.schaetz_start){$('optp').innerHTML='<p class="hint">Die Einstellungen kommen gleich vom Fernseher. Bitte einen Moment warten und noch einmal tippen.</p>';return}
+ for(i=0;i<GL.length;i++){k=GL[i][0];if(!OPTS[k]||b.charAt(i)!=='1')continue;n++;h+='<h3>'+GL[i][1]+'</h3>';
+  for(j=0;j<OPTS[k].length;j++){f=OPTS[k][j];v=o[k+'_'+f[0]];if(v===undefined)continue;var id='o_'+k+'_'+f[0];
+   if(f[1]==='b')h+='<label class="orow"><span>'+f[2]+'</span><input type="checkbox" id="'+id+'"'+(v?' checked':'')+'></label>';
+   else if(f[1]==='t')h+='<label class="orow"><span>'+f[2]+'</span><input type="time" id="'+id+'" value="'+esc(v)+'"></label>';
+   else if(f[1]==='n')h+='<label class="orow"><span>'+f[2]+'</span><input type="number" inputmode="decimal" id="'+id+'" value="'+esc(v)+'"></label>';
+   else h+='<label class="orow tx"><span>'+f[2]+'</span><input type="text" maxlength="'+f[1].slice(1)+'" id="'+id+'" value="'+esc(v)+'"></label>'}
+  if(k==='schaetz')h+='<p class="hint">Gezählt werden die Bier zwischen „QR-Code ab“ und „Auswertung“. Den Tippschluss am besten früher legen.</p>'}
+ $('optp').innerHTML=n?h+'<p class="hint" id="opterr" hidden></p><button type="button" id="optsave">Speichern</button>':'<p class="hint">Bei den Spielen, die gerade laufen, gibt es nichts einzustellen. Wähle oben zum Beispiel „Eigene Auswahl“ und hake die Abstimmung an.</p>';
+ if($('optsave'))$('optsave').onclick=optSave}
+function optSave(){var o={},k,j,f,e,v,bad='';for(k in OPTS)for(j=0;j<OPTS[k].length;j++){f=OPTS[k][j];e=$('o_'+k+'_'+f[0]);if(!e)continue;
+  if(f[1]==='b')v=e.checked;else if(f[1]==='t'){v=e.value;if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(v)){bad=f[2];continue}}else if(f[1]==='n'){v=parseFloat(String(e.value).replace(',','.'));if(!isFinite(v)){bad=f[2];continue}}else v=e.value.slice(0,+f[1].slice(1));
+  o[k+'_'+f[0]]=v}
+ if(bad){$('opterr').textContent='Bitte „'+bad+'“ ausfüllen.';$('opterr').hidden=false;return}
+ var n=Date.now();o.n=n;o.t={'.sv':'timestamp'};$('optsave').disabled=true;
+ req('opt',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(o)}).then(function(){send('opt',String(n));OPTON=false;$('optp').hidden=true;$('optp').innerHTML='';
+  $('warn').textContent='Gespeichert. Der Fernseher übernimmt es in ein paar Sekunden.';$('warn').hidden=false;setTimeout(function(){$('warn').hidden=true},5000);draw()},
+  function(){$('optsave').disabled=false;$('opterr').textContent='Das hat nicht geklappt. Hat dein Handy Internet? Falls ja: Die neuen Firebase-Regeln fehlen noch.';$('opterr').hidden=false})}
 function bitsOf(g){if(/^c:[01]+$/.test(g))return(g.slice(2)+'000000000000').slice(0,12);if(/^x:[0-9a-f]+$/.test(g)){var b=parseInt(g.slice(2),16).toString(2);while(b.length<12)b='0'+b;return b.slice(-12)}return ''}
 var PV='',AKEY='bierwaage.geraet',AU={uid:null,rt:null,tok:null,exp:0},auP=null,ST={},seen={t:0,at:0},pend={},queue=[],sending=false,seq=0;
 try{var a=JSON.parse(localStorage.getItem(AKEY)||'null');if(a&&typeof a.rt==='string'&&typeof a.uid==='string'){AU.uid=a.uid;AU.rt=a.rt}}catch(e){}
@@ -152,6 +186,7 @@ function draw(){var tv=ST.tv||{},i,h,t,cur=pend.d&&Date.now()-pend.dt<6000?pend.
   if(t[0]==='eigen'&&OWN){h+='<div id="own">';for(j=0;j<GL.length;j++)h+='<label><input type="checkbox" data-o="'+j+'"'+(OWN.charAt(j)==='1'?' checked':'')+'><span><b>'+GL[j][1]+'</b><small>'+GL[j][2]+'</small></span></label>';
    h+='<button type="button" id="owngo">Diese Spiele nehmen</button></div>'}}
  if(!document.getElementById('own')||!OWN)$('gms').innerHTML=h;
+ $('optb').hidden=!ga;if(!ga&&OPTON){OPTON=false;$('optp').hidden=true}$('optb').className='gm'+(OPTON?' cur':'');
  var known=!!cb;for(i=0;i<GAMES.length;i++)if(GAMES[i][0]===cg)known=true;
  $('gmn').textContent=!ga?'Die Spiele kann nur ein Fernseher umstellen, der als Admin gekoppelt ist.':(cg&&!known?'Gerade gelten eigene Einstellungen aus der App.':'');$('gmn').hidden=!$('gmn').textContent;
  var pv=/^p:/.test(tv.scr||'')?tv.scr.slice(2):'',w=tv.scr==='design'||tv.scr==='games'||!!pv;$('wait').hidden=!w||!online();
@@ -171,7 +206,7 @@ function status(){var on=online(),tv=ST.tv||{},pi=ST.pi||{};
  $('stat').textContent=!seen.at&&!ST.ok?'Verbinde …':on?(pi.s&&pi.s!=='online'&&(!tv.t||pi.t>tv.t+40000)?'Fernseher verbunden · Menü/Einrichtung offen':'Fernseher verbunden'):'Fernseher nicht erreichbar';
  if(ST.ok&&!on){$('warn').textContent='Der Fernseher meldet sich gerade nicht. Ist er eingeschaltet und mit dem Internet verbunden? Die Tasten funktionieren, sobald er wieder da ist.';$('warn').hidden=false}
  else if(on&&/meldet sich/.test($('warn').textContent))$('warn').hidden=true}
-function poll(){req('',{cache:'no-store'}).then(function(d){d=d||{};ST={ok:true,tv:d.tv||{},pi:d.pi||{}};
+function poll(){req('',{cache:'no-store'}).then(function(d){d=d||{};ST={ok:true,tv:d.tv||{},pi:d.pi||{},opt:d.opt||null};
  var t=Math.max(+ST.tv.t||0,+ST.pi.t||0);
  if(t!==seen.t){if(seen.t||t>Date.now()-75000)seen.at=Date.now();seen.t=t}
  if(/Befehl/.test($('warn').textContent))$('warn').hidden=true;
@@ -182,6 +217,7 @@ else if(!ID)fail('Dieser Link ist unvollständig. Scanne den kleinen QR-Code am 
 else{
  var bs=document.querySelectorAll('[data-k]'),i;for(i=0;i<bs.length;i++)bs[i].onclick=function(){send(this.getAttribute('data-k'))};
  $('go').onclick=function(){send('go')};
+ $('optb').onclick=function(){OPTON=!OPTON;$('optp').hidden=!OPTON;if(OPTON)optDraw();draw()};
  $('ptake').onclick=function(){pend.p='-';pend.pt=Date.now();pend.d=PV;pend.dt=Date.now();send('take',PV);draw()};
  $('pold').onclick=function(){var o=(ST.tv||{}).d||'verein';pend.p='-';pend.pt=Date.now();pend.d=o;pend.dt=Date.now();send('take',o);draw()};
  draw();send('hi');poll();

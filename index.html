@@ -2427,9 +2427,21 @@ else if(k==='look'){if(THEMES[v]&&!fixedDesign()){if($('gsel').hidden)prevStart(
 else if(k==='take'){if(prevT){var pp=prevPick;choose(THEMES[v]?v:prevT,pp)}}
 else if(k==='games'){if(TPL[v]&&can(3)&&!SIM){setTpl(v);gselDue=false;closeGsel()}
 else if(/^c:[01]{7,12}$/.test(v)&&can(3)&&!SIM){var gi;G.tpl='';for(gi=0;gi<GLIST.length;gi++)G[GLIST[gi]].on=v.charAt(2+gi)==='1';GAME.reset();gSave();gselDue=false;closeGsel()}}
+else if(k==='opt'){if(can(3)&&!SIM&&gReady)dget('fern/'+FERN+'/opt').then(optApply,function(){})}
 else if(k==='go'){if(prevT){choose(prevT,prevPick)}else if(!$('dsgn').hidden){var t=null;try{t=localStorage.getItem(TKEY)}catch(e){}gselDue=false;choose(THEMES[t]?t:'verein')}closeGsel()}
 fernLastT=0}
-function fernTick(){if(!FERN||demo||!cfg||!tvOn()||fernBusy)return;fernBusy=true;
+var GOPT=[['ziel','n','n'],['ziel','min','n'],['jub','every','n'],['jub','text','s30'],['tipp','zeit','b'],['tipp','start','t'],['tipp','stop','t'],['tipp','until','n'],
+['flaute','min','n'],['fuss','min','n'],['glueck','max','n'],['glueck','text','s30'],['prost','every','n'],['prost','dauer','n'],['sprint','n','n'],['sprint','min','n'],['sprint','oft','n'],
+['schaetz','start','t'],['schaetz','stop','t'],['schaetz','end','t'],['abst','q','s60'],['abst','a1','s24'],['abst','a2','s24'],['abst','a3','s24'],['abst','a4','s24'],['abst','start','t'],['abst','end','t']],fernOpt='',fernOptT=0;
+function optObj(){var o={},i,s;for(i=0;i<GOPT.length;i++){s=GOPT[i];o[s[0]+'_'+s[1]]=G[s[0]][s[1]]}return o}
+function optApply(o){var i,s,v,g,f,r,ch=false;if(!o||typeof o!=='object')return;for(i=0;i<GOPT.length;i++){s=GOPT[i];g=s[0];f=s[1];v=o[g+'_'+f];if(v===undefined)continue;
+if(s[2]==='n'){if(typeof v!=='number'||!isFinite(v))continue;r=GRNG[g]&&GRNG[g][f];if(r)v=Math.min(r[1],Math.max(r[0],v))}
+else if(s[2]==='t'){if(typeof v!=='string'||!HMRE.test(v))continue}else if(s[2]==='b'){if(typeof v!=='boolean')continue}
+else{if(typeof v!=='string')continue;v=v.slice(0,+s[2].slice(1))}
+if(G[g][f]!==v){G[g][f]=v;ch=true}}if(ch){G.glueck.max=Math.round(G.glueck.max);G.sprint.n=Math.round(G.sprint.n);gSave()}fernOpt=''}
+function fernOptTick(){if(!FERN||demo||!cfg||!tvOn()||!can(3)||SIM||!gReady||Date.now()-fernOptT<4000)return;var o=optObj(),js=JSON.stringify(o);if(js===fernOpt)return;fernOptT=Date.now();
+o.t={'.sv':'timestamp'};dput('fern/'+FERN+'/opt',o).then(function(){fernOpt=js},function(){})}
+function fernTick(){if(!FERN||demo||!cfg||!tvOn()||fernBusy)return;fernOptTick();fernBusy=true;
 dget('fern/'+FERN+'/cmd').then(function(c){
 if(c&&typeof c.n==='number'){if(fernN===null)fernN=c.n;else if(c.n!==fernN){fernN=c.n;fernDo(String(c.k||''),String(c.v||''))}}
 else if(fernN===null)fernN=0;
