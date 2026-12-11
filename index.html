@@ -1992,7 +1992,7 @@ var isTV=/SMART-?TV|Tizen|Web0S|webOS|NetCast|HbbTV|BRAVIA|Android ?TV|Google ?T
 function tvWanted(){if(!(cfg||demo))return false;var v=viewOf();if(v===2)return true;if(v===1)return false;return vmode==='tv'||(vmode!=='normal'&&isTV)}
 function tvOn(){return document.body.className==='tv'}
 function tvFit(){U=Math.min(window.innerWidth/160,window.innerHeight/90);$('tv').style.fontSize=U+'px';
-$('tvbtn').style.fontSize=Math.max(13,2.1*U)+'px';$('tvon').hidden=window.innerWidth<900||viewOf()===1;dsFit();fitKey='';fitNums()}
+$('tvbtn').style.fontSize=Math.max(13,2.1*U)+'px';$('tvon').hidden=viewOf()===1;$('tvon').textContent=window.innerWidth<900?'Live-Ansicht':'TV-Ansicht';dsFit();fitKey='';fitNums()}
 // Zahlen, die in der gewaehlten Schrift zu breit wuerden, verkleinern
 function fitNums(){if(!tvOn())return;var key=$('tvlit').textContent.length+'|'+$('tvgl').textContent.length+'|'+$('tvtot').textContent.length+'|'+$('tvhour').textContent.length+'|'+theme;
 if(key===fitKey)return;fitKey=key;var w=$('tvlitw'),ids=['tvgl','tvtot','tvhour'],i,e;
@@ -2003,7 +2003,7 @@ function tvWake(){try{if(navigator.wakeLock&&tvOn()&&!document.hidden)navigator.
 // Das Handy bleibt immer im Vereins-Design; die drei Designs gibt es nur in der TV-Ansicht
 function tvApply(){var on=tvWanted(),want=themeWant(on);document.body.className=on?'tv':'';$('tvdsg').hidden=!!fixedDesign();if(fixedDesign())$('dsgn').hidden=true;
 $('tvgam').hidden=!can(3)||!!SIM;if(!on||!can(3)||SIM)closeGsel();
-$('tvoff').hidden=viewOf()===2&&!SIM;$('tvoff').textContent=SIM?'Vorschau beenden':'Handy-Ansicht';$('tvon').hidden=window.innerWidth<900||viewOf()===1;if(theme!==want)setTheme(want);if(on)closeSheet();tvFit();tvClock();tvWake();tvPoke()}
+$('tvoff').hidden=viewOf()===2&&!SIM;$('tvoff').textContent=SIM?'Vorschau beenden':'Handy-Ansicht';$('tvon').hidden=viewOf()===1;$('tvon').textContent=window.innerWidth<900?'Live-Ansicht':'TV-Ansicht';if(theme!==want)setTheme(want);if(on)closeSheet();tvFit();tvClock();tvWake();tvPoke()}
 function tvSet(m){vmode=m;try{localStorage.setItem(VKEY,m)}catch(e){}
 if(m==='normal'){try{if(/[?&]tv=1(&|$)/.test(location.search))history.replaceState(null,'',location.pathname+location.search.replace(/([?&])tv=1(&|$)/,'$1').replace(/[?&]$/,'')+location.hash)}catch(e){}tvFull(false)}
 tvApply()}
@@ -2022,7 +2022,8 @@ for(i=0;i<x.length;i++)if(!x[i].hidden&&x[i].style.display!=='none'&&x[i].offset
 if(k===37||k===39){e.preventDefault();n=k===39?(n+1)%b.length:(n<=0?b.length-1:n-1);if(b[n])b[n].focus();tvPoke()}
 else if(k===38||k===40){e.preventDefault();tvPoke()}
 else if((k===13||k===32)&&n>=0){e.preventDefault();b[n].click()}})
-$('tvon').onclick=function(){tvSet('tv');gselDue=true;if(tvOn()&&!fixedDesign())openPick(true);else adminTvStart()};
+$('tvon').onclick=function(){if(Math.min(window.innerWidth,window.innerHeight)<600){tvSet('tv');return}   // Handy: nur anschauen, keine Auswahl
+tvSet('tv');gselDue=true;if(tvOn()&&!fixedDesign())openPick(true);else adminTvStart()};
 $('tvoff').onclick=function(){if(SIM)simEnd();else tvSet('normal')};
 $('tvfull').onclick=function(){tvFull(!(document.fullscreenElement||document.webkitFullscreenElement))};
 if(!(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen))$('tvfull').hidden=true;
@@ -2670,7 +2671,7 @@ var o={},k;for(k in HVD){var n=+k.slice(1);if(n>=A-1&&n<B)o[k]=HVD[k]}return o}
 // ---------- Neue Fassung der Seite von selbst laden ----------
 // Handys und Fernseher halten eine alte Seite sonst noch eine Weile im Zwischenspeicher fest. Die Seite fragt deshalb
 // beim Start (und danach alle 30 Minuten) am Zwischenspeicher vorbei nach, ob es eine neuere Fassung gibt, und laedt sie.
-var VER='e10.20261211180614';
+var VER='e10.20261211213203';
 function verCheck(){if(demo||!/^https?:/.test(location.protocol))return;
 fetch(location.pathname+'?frisch='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){
 var m=/var VER='([A-Za-z0-9._-]+)'/.exec(t);if(!m||m[1]===VER)return;
