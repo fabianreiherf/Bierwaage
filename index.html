@@ -2076,6 +2076,8 @@ function recSave(){if(demo||!cfg)return;gRecDirty=true;clearTimeout(gRecT);gRecT
 dget('grec').then(function(r){r=r||{};if(r.h>GREC.h)GREC.h=Math.round(r.h);if(r.keg>0&&(!GREC.keg||r.keg<GREC.keg))GREC.keg=r.keg;
 return dput('grec',{h:GREC.h,keg:GREC.keg})}).then(function(){gRecDirty=false},function(){gRecDirty=false})},4000)}
 function setTpl(k){var i;G.tpl=k;for(i=0;i<GLIST.length;i++)G[GLIST[i]].on=TPL[k].on.indexOf(GLIST[i])>=0;GAME.reset();gSave()}
+function allReset(){var t=Date.now();G.zaehl={ab:t,l:Math.round(target*100)/100};G.neu={t:t};gSave();clearTimeout(gRecT);gRecDirty=false;GREC.h=0;GREC.keg=0;
+if(!demo&&cfg)dput('grec',{h:0,keg:0}).catch(function(){});GAME.reset();GAME.x.gl=0;GAME.x.pLast=-1;GAME.x.sWin=null;GAME.x.aRes=null;GAME.x.neu=t;GAME.recT=0;GAME.count=0;GAME.keep();stats()}
 function anyWidget(){return G.ziel.on||G.fuss.on||G.rekord.on||G.tipp.on||G.prost.on||G.sprint.on||G.schaetz.on||G.abst.on}
 // Zeitfenster der QR-Spiele aus Uhrzeiten ("19:00"). Ueber Mitternacht geht es am naechsten Tag weiter.
 // ph: wait = vor dem Start, open = QR-Code sichtbar, closed = Annahme zu, done = ausgewertet (das Ergebnis bleibt 4 Stunden stehen)
@@ -2326,7 +2328,7 @@ return '<div class="stp"><span>'+label+'</span><button type="button" data-k="'+p
 function tmi(label,path){var p=path.split('.');return '<div class="stp"><span>'+label+'</span><input class="sin tmi" type="time" data-tm="'+path+'" value="'+esc(G[p[0]][p[1]])+'" style="width:auto;margin:0;font-size:1rem"></div>'}
 function txi(label,path,max){var p=path.split('.');return '<label class="slab" style="margin-top:10px">'+label+'</label><input class="sin txi" type="text" maxlength="'+max+'" data-tx="'+path+'" value="'+esc(G[p[0]][p[1]])+'" style="font-size:1rem;margin-bottom:0">'}
 function tg(path,on){return '<button type="button" class="tog'+(on?' on':'')+'" data-t="'+path+'">'+(on?'An':'Aus')+'</button>'}
-function gameSheet(){var h='<p class="sp m" id="gsheet">Vorlage wählen oder jedes Spiel einzeln einstellen. Die TV-Ansicht übernimmt alles nach ein paar Sekunden.</p><div class="stp"><span>„Bier gezapft“ und Diagramm neu beginnen</span><button type="button" class="tog" id="gzero">Auf 0 setzen</button></div><div class="stp"><span>Laufende Spiele neu starten</span><button type="button" class="tog" id="greset">Neu starten</button></div><div class="chips">',k,i,g,x;
+function gameSheet(){var h='<p class="sp m" id="gsheet">Vorlage wählen oder jedes Spiel einzeln einstellen. Die TV-Ansicht übernimmt alles nach ein paar Sekunden.</p><div class="stp"><span>„Bier gezapft“ und Diagramm neu beginnen</span><button type="button" class="tog" id="gzero">Auf 0 setzen</button></div><div class="stp"><span><b>Alles zurücksetzen</b> (Zähler, Diagramm, Spiele, Rekorde)</span><button type="button" class="tog" id="gall">Alles auf 0</button></div><div class="stp"><span>Laufende Spiele neu starten</span><button type="button" class="tog" id="greset">Neu starten</button></div><div class="chips">',k,i,g,x;
 for(k in TPL)h+='<button type="button" data-tpl="'+k+'"'+(G.tpl===k?' class="on"':'')+'>'+TPL[k].name+'</button>';
 h+='</div>';
 for(i=0;i<GLIST.length;i++){k=GLIST[i];g=G[k];x='';
@@ -2357,6 +2359,7 @@ else if(b.getAttribute('data-rk')){G.rekord.kind=b.getAttribute('data-rk');GAME.
 else if(b.id==='grz'){b.disabled=true;clearTimeout(gRecT);gRecDirty=false;(demo?Promise.resolve():dput('grec',{h:0,keg:0})).then(function(){GREC.h=0;GREC.keg=0;GAME.recT=0;gameSheet();note('','Die Rekorde sind zurückgesetzt.')},function(){b.disabled=false;note('Das hat nicht geklappt. Bitte das Internet prüfen.','')})}
 else if(b.id==='gtl')tipList()
 else if(b.id==='gsl')schList()
+else if(b.id==='gall'){if(confirm('Wirklich ALLES zurücksetzen? „Bier gezapft“, Diagramm, alle Spiele und die Rekorde stehen danach auf 0.')){allReset();note('','Alles steht wieder auf 0. Am Fernseher dauert es ein paar Sekunden.')}}
 else if(b.id==='greset'){if(confirm('Alle laufenden Spiele neu starten? (z. B. Fußball-Modus, Rundenziel, Prost-Runde)')){G.neu={t:Date.now()};gSave();note('','Die Spiele am Fernseher starten in ein paar Sekunden neu.')}}
 else if(b.id==='gzero'){if(confirm('„Bier gezapft“ und das Diagramm wirklich auf 0 setzen?')){G.zaehl={ab:Date.now(),l:Math.round(target*100)/100};gSave();stats();note('','Der Zähler steht wieder auf 0.')}}
 else if(b.getAttribute('data-t')){p=b.getAttribute('data-t').split('.');G[p[0]][p[1]]=!G[p[0]][p[1]];if(p[1]==='on'){G.tpl='';GAME.reset()}gSave();gameSheet()}
@@ -2447,6 +2450,7 @@ else if(k==='look'){if(THEMES[v]&&!fixedDesign()){if($('gsel').hidden)prevStart(
 else if(k==='take'){if(prevT){var pp=prevPick;choose(THEMES[v]?v:prevT,pp)}}
 else if(k==='games'){if(TPL[v]&&can(3)&&!SIM){setTpl(v);gselDue=false;closeGsel()}
 else if(/^c:[01]{7,12}$/.test(v)&&can(3)&&!SIM){var gi;G.tpl='';for(gi=0;gi<GLIST.length;gi++)G[GLIST[gi]].on=v.charAt(2+gi)==='1';GAME.reset();gSave();gselDue=false;closeGsel()}}
+else if(k==='allreset'){if(can(3)&&!SIM&&gReady)allReset()}
 else if(k==='greset'){if(can(3)&&!SIM){GAME.reset();GAME.x.gl=0;GAME.x.pLast=-1;GAME.keep();if(tvOn()&&S)GAME.widget(now(),S)}}
 else if(k==='zero'){if(can(3)&&!SIM&&gReady){G.zaehl={ab:Date.now(),l:Math.round(target*100)/100};gSave();GAME.count=0;stats()}}
 else if(k==='opt'){if(can(3)&&!SIM&&gReady)dget('fern/'+FERN+'/opt').then(optApply,function(){})}
@@ -2625,7 +2629,7 @@ var o={},k;for(k in HVD){var n=+k.slice(1);if(n>=A-1&&n<B)o[k]=HVD[k]}return o}
 // ---------- Neue Fassung der Seite von selbst laden ----------
 // Handys und Fernseher halten eine alte Seite sonst noch eine Weile im Zwischenspeicher fest. Die Seite fragt deshalb
 // beim Start (und danach alle 30 Minuten) am Zwischenspeicher vorbei nach, ob es eine neuere Fassung gibt, und laedt sie.
-var VER='e10.20261211172323';
+var VER='e10.20261211173813';
 function verCheck(){if(demo||!/^https?:/.test(location.protocol))return;
 fetch(location.pathname+'?frisch='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){
 var m=/var VER='([A-Za-z0-9._-]+)'/.exec(t);if(!m||m[1]===VER)return;
