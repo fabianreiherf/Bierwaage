@@ -43,6 +43,11 @@ button:disabled{opacity:.45;cursor:default}
 .pad .ok:active{background:#1c2f86}
 .keys{display:flex;gap:10px;margin:16px 0 8px}
 .keys button{flex:1;border:0;background:#fff;border-radius:14px;padding:14px;font:inherit;font-size:16px;font-weight:700;color:#141a3a;box-shadow:0 1px 3px rgba(0,0,0,.1);cursor:pointer}
+#pbar{position:fixed;left:0;right:0;bottom:0;z-index:9;background:#141a3a;color:#fff;padding:14px 16px calc(14px + env(safe-area-inset-bottom));box-shadow:0 -4px 18px rgba(0,0,0,.25);border-top:4px solid #ffc531}
+#pbar p{margin:0 0 10px;font-size:15px;line-height:1.35}#pbar p b{display:inline-block;background:#ffc531;color:#141a3a;border-radius:99px;padding:1px 9px;margin-right:6px;font-size:12px;letter-spacing:.1em}
+#pbar .row{display:flex;gap:10px}#pbar button{border:0;border-radius:12px;padding:14px 10px;font:inherit;font-size:16px;font-weight:800;cursor:pointer}
+#ptake{flex:2;background:#ffc531;color:#141a3a}#pold{flex:1;background:rgba(255,255,255,.14);color:#fff}
+body.pv{padding-bottom:150px}
 footer{text-align:center;font-size:12px;color:#8a92a6;padding:18px 10px 26px}
 </style>
 </head>
@@ -70,6 +75,7 @@ footer{text-align:center;font-size:12px;color:#8a92a6;padding:18px 10px 26px}
 </div>
 <div class="keys"><button type="button" data-k="back">↩ Zurück</button><button type="button" data-k="menu">☰ Menü</button></div>
 </main>
+<div id="pbar" hidden><p><b>VORSCHAU</b>Der Fernseher zeigt gerade <strong id="pname"></strong>.</p><div class="row"><button type="button" id="ptake">Dieses Design nehmen</button><button type="button" id="pold">Altes behalten</button></div></div>
 <footer>Sportverein Blau Weiß Etteln 1923 e.V. · Bierwaage</footer>
 
 <script src="konfig.js"></script>
@@ -77,12 +83,28 @@ footer{text-align:center;font-size:12px;color:#8a92a6;padding:18px 10px 26px}
 var $=function(i){return document.getElementById(i)};
 var KONF=window.BW_KONFIG||null,ID=(/^#([a-z0-9]{20})$/.exec(location.hash||'')||[])[1]||'';
 var IDT=(KONF&&KONF.idt)||'https://identitytoolkit.googleapis.com/v1/accounts:signUp',STS=(KONF&&KONF.sts)||'https://securetoken.googleapis.com/v1/token';
-var THEMES=[['verein','Sportverein','linear-gradient(135deg,#2a44b8,#141f5c)'],['party','Party','linear-gradient(135deg,#ff3d8b,#7b2ff7 55%,#ffc531)'],
- ['edel','Edel','linear-gradient(135deg,#3a3d44,#1d1f24);box-shadow:inset 0 -3px 0 #c9a54a'],['brau','Brauhaus','linear-gradient(135deg,#2f3a33,#1c2420 60%,#7a4a24)'],
- ['vtk','Veranstaltungstechnik Koch','radial-gradient(circle at 25% 0,#7495f2 0,transparent 45%),radial-gradient(circle at 75% 0,#ffd23f 0,transparent 40%),#06070a']];
+var THEMES=[['klar','Klar','linear-gradient(135deg,#fbfaf7,#e9e6df)',1],
+ ['nacht','Nacht','linear-gradient(135deg,#1b1d22,#050608)',0],
+ ['bauhaus','Bauhaus','radial-gradient(circle at 88% 10%,#d8432c 0 30%,transparent 31%),linear-gradient(#efe8da,#efe8da)',1],
+ ['kreisblatt','Kreisblatt','linear-gradient(#efe6d2,#e4d8bf)',1],
+ ['edel','Edel','linear-gradient(135deg,#3a3d44,#1d1f24);box-shadow:inset 0 -3px 0 #c9a54a',0],
+ ['verein','Sportverein','linear-gradient(135deg,#2a44b8,#141f5c)',0],
+ ['polar','Polarlicht','linear-gradient(160deg,#0b1a2c 20%,#1f8f74 55%,#0a1424 80%)',0],
+ ['garten','Biergarten','linear-gradient(135deg,#3f6b3a,#1d3420)',0],
+ ['winter','Winterfest','linear-gradient(135deg,#25406e,#0e1a33)',0],
+ ['beach','Beach','linear-gradient(#8fd0ea 0,#bfe6f0 40%,#1d8fb0 41%,#1d8fb0 62%,#e8cf9e 63%)',1],
+ ['brau','Brauhaus','linear-gradient(135deg,#2f3a33,#1c2420 60%,#7a4a24)',0],
+ ['okt','Oktoberfest','repeating-linear-gradient(45deg,#2a6dc4 0 10px,#3f84d8 10px 20px)',0],
+ ['stadion','Stadion','linear-gradient(#0b1620 0,#13283c 40%,#1f6e2c 41%,#1a6026)',0],
+ ['vtk','Veranstaltungstechnik Koch','radial-gradient(circle at 25% 0,#7495f2 0,transparent 45%),radial-gradient(circle at 75% 0,#ffd23f 0,transparent 40%),#06070a',0],
+ ['rooftop','Rooftop','linear-gradient(#1a1035,#3b1f4a 70%,#f0a64a)',0],
+ ['lounge','Lounge','linear-gradient(135deg,#0c1638,#1b0f3a);box-shadow:inset 0 -3px 0 #3fe0ff',0],
+ ['schuetzen','Schützenfest','linear-gradient(135deg,#7a1428,#3d0a16);box-shadow:inset 0 -3px 0 #d8b25a',0],
+ ['disco','Disco','radial-gradient(circle at 50% 0,#ff3d9a 0,transparent 55%),#170a26',0],
+ ['party','Party','linear-gradient(135deg,#ff3d8b,#7b2ff7 55%,#ffc531)',0]];
 var GAMES=[['stat','Nur Statistik','ruhige Anzeige ohne Spiele','0 Spiele'],['ruhig','Ruhiger Abend','Zapf-Ticker und Jubiläumsbier','2 Spiele'],
  ['fest','Vereinsfest','die volle Runde für einen langen Abend','6 Spiele'],['alles','Alles an','alle Spiele, auch der Fußball-Modus','7 Spiele']];
-var AKEY='bierwaage.geraet',AU={uid:null,rt:null,tok:null,exp:0},auP=null,ST={},seen={t:0,at:0},pend={},queue=[],sending=false,seq=0;
+var PV='',AKEY='bierwaage.geraet',AU={uid:null,rt:null,tok:null,exp:0},auP=null,ST={},seen={t:0,at:0},pend={},queue=[],sending=false,seq=0;
 try{var a=JSON.parse(localStorage.getItem(AKEY)||'null');if(a&&typeof a.rt==='string'&&typeof a.uid==='string'){AU.uid=a.uid;AU.rt=a.rt}}catch(e){}
 
 function fail(t){$('m').innerHTML='<div class="err">'+t+'</div>'}
@@ -105,19 +127,21 @@ function pump(){if(sending||!queue.length)return;sending=true;var c=queue.shift(
  req('cmd',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(c)}).then(function(){},function(){
   $('warn').textContent='Befehl konnte nicht gesendet werden. Hat dein Handy Internet?';$('warn').hidden=false}).then(function(){sending=false;pump()})}
 
-function draw(){var tv=ST.tv||{},i,h,t,cur=pend.d&&Date.now()-pend.dt<6000?pend.d:tv.d,cg=pend.g&&Date.now()-pend.gt<6000?pend.g:tv.g;
- h='';for(i=0;i<THEMES.length;i++){t=THEMES[i];h+='<button type="button" class="th'+(t[0]===cur?' cur':'')+(i===4?' wide':'')+'" data-t="'+t[0]+'"'+(tv.fx?' disabled':'')+
-  '><span class="pv" style="background:'+t[2]+'">0,5 L</span><strong>'+t[1]+'</strong></button>'}
+function draw(){var tv=ST.tv||{},i,h,t,cur=pend.d&&Date.now()-pend.dt<6000?pend.d:(/^p:/.test(tv.scr||'')?tv.scr.slice(2):tv.d),cg=pend.g&&Date.now()-pend.gt<6000?pend.g:tv.g;
+ h='';for(i=0;i<THEMES.length;i++){t=THEMES[i];h+='<button type="button" class="th'+(t[0]===cur?' cur':'')+(t[0]==='vtk'?' wide':'')+'" data-t="'+t[0]+'"'+(tv.fx?' disabled':'')+
+  '><span class="pv" style="background:'+t[2]+(t[3]?';color:#1b1d22':'')+'">0,5 L</span><strong>'+t[1]+'</strong></button>'}
  $('ths').innerHTML=h;$('thn').hidden=!tv.fx;
  var ga=tv.ga!==false;h='';for(i=0;i<GAMES.length;i++){t=GAMES[i];h+='<button type="button" class="gm'+(t[0]===cg?' cur':'')+'" data-g="'+t[0]+'"'+(ga?'':' disabled')+
   '><span><b>'+t[1]+'</b><small>'+t[2]+'</small></span><i>'+t[3]+'</i></button>'}
  $('gms').innerHTML=h;
  var known=false;for(i=0;i<GAMES.length;i++)if(GAMES[i][0]===cg)known=true;
  $('gmn').textContent=!ga?'Die Spiele kann nur ein Fernseher umstellen, der als Admin gekoppelt ist.':(cg&&!known?'Gerade gelten eigene Einstellungen aus der App.':'');$('gmn').hidden=!$('gmn').textContent;
- var w=tv.scr==='design'||tv.scr==='games';$('wait').hidden=!w||!online();
- $('waits').textContent=tv.scr==='design'?'Schritt 1 von 2: Stil antippen. Danach kommen die Spiele.':'Schritt 2 von 2: Spiele antippen – dann startet die Bierwaage.';
+ var pv=/^p:/.test(tv.scr||'')?tv.scr.slice(2):'',w=tv.scr==='design'||tv.scr==='games'||!!pv;$('wait').hidden=!w||!online();
+ if(pend.p&&Date.now()-pend.pt<6000)pv=pend.p==='-'?'':pend.p;
+ $('pbar').hidden=!pv||!online();$('go').hidden=!!pv;document.body.className=$('pbar').hidden?'':'pv';if(pv){for(i=0;i<THEMES.length;i++)if(THEMES[i][0]===pv)$('pname').textContent=THEMES[i][1];PV=pv}
+ $('waits').textContent=tv.scr==='design'||pv?'Schritt 1 von 2: Stil antippen – der Fernseher zeigt ihn als Vorschau. Passt er, tippe unten auf \u201eDieses Design nehmen\u201c. Danach kommen die Spiele.':'Schritt 2 von 2: Spiele antippen – dann startet die Bierwaage.';
  var ths=$('ths').querySelectorAll('.th'),gms=$('gms').querySelectorAll('.gm');
- for(i=0;i<ths.length;i++)ths[i].onclick=function(){var v=this.getAttribute('data-t');pend.d=v;pend.dt=Date.now();send('design',v);draw()};
+ for(i=0;i<ths.length;i++)ths[i].onclick=function(){var v=this.getAttribute('data-t');pend.d=v;pend.dt=Date.now();pend.p=v;pend.pt=Date.now();send('look',v);draw()};
  for(i=0;i<gms.length;i++)gms[i].onclick=function(){var v=this.getAttribute('data-g');pend.g=v;pend.gt=Date.now();send('games',v);draw()}}
 function online(){return Date.now()-seen.at<75000}
 function status(){var on=online(),tv=ST.tv||{},pi=ST.pi||{};
@@ -136,6 +160,8 @@ else if(!ID)fail('Dieser Link ist unvollständig. Scanne den kleinen QR-Code am 
 else{
  var bs=document.querySelectorAll('[data-k]'),i;for(i=0;i<bs.length;i++)bs[i].onclick=function(){send(this.getAttribute('data-k'))};
  $('go').onclick=function(){send('go')};
+ $('ptake').onclick=function(){pend.p='-';pend.pt=Date.now();pend.d=PV;pend.dt=Date.now();send('take',PV);draw()};
+ $('pold').onclick=function(){var o=(ST.tv||{}).d||'verein';pend.p='-';pend.pt=Date.now();pend.d=o;pend.dt=Date.now();send('take',o);draw()};
  draw();send('hi');poll();
  document.addEventListener('visibilitychange',function(){if(!document.hidden)send('hi')})}
 </script>
