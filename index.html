@@ -717,6 +717,14 @@ html[data-light] .gab .rb{background:rgba(0,0,0,.08)}
 /* TV-Box: kein Mauszeiger, sichtbarer Fokus fuer die Pfeiltasten */
 html[data-fern],html[data-fern] *{cursor:none!important}
 .tvbtn button:focus{outline:none;background:#fff;color:#141a3a;border-color:#fff;box-shadow:0 0 0 .25em var(--bar,#f2b431)}
+/* Statistik-Tafeln */
+.gsh{left:2.2em;right:2.2em;top:6em}
+.gsh .shr{display:grid;grid-template-columns:7.5em 1fr 4.5em;align-items:center;gap:1em;height:3.3em}
+.gsh .shr span{font-size:1.6em;font-weight:600;white-space:nowrap}
+.gsh .shr b{font-size:2em;font-weight:800;text-align:right;font-family:var(--num);font-variant-numeric:tabular-nums}
+.gsh .rb{position:relative;height:1.3em;border-radius:.65em;background:rgba(255,255,255,.14);overflow:hidden}
+.gsh .rb i{position:absolute;left:0;top:0;bottom:0;border-radius:.65em;background:var(--bar)}
+html[data-light] .gsh .rb{background:rgba(0,0,0,.08)}
 
 /* ================= Neue Designs ================= */
 html[data-theme="klar"]{--bg:#f3f2ee;--bg2:#e7e5df;--glow:rgba(255,255,255,.6);--card:#fff;--cardline:rgba(0,0,0,.06);--fg:#1c1c1e;--muted:#6b6b70;--field:#f1f0ec;--inline:#dcdad3;--soft:#ecebe6;--soft-ink:#1c1c1e;--acc:#1c1c1e;--acc-ink:#fff;--kegline:#1c1c1e;--band:rgba(0,0,0,.12);--seg-bg:#1c1c1e;--seg-ink:#fff;--err:#b3261e;--warn:#c4442f;--shadow:rgba(0,0,0,.12);--tvkeg:#ffffff;--tvkegline:#1c1c1e;--pill:#1c1c1e;--pill-ink:#fff;--numc:#1c1c1e;--bar:#e3a33b;--panel:#ffffff;--panelline:rgba(0,0,0,.07);--pr:1.6em;--club:Inter,"Helvetica Neue",Arial,sans-serif;--num:Inter,"Helvetica Neue",Arial,sans-serif}
@@ -1687,7 +1695,7 @@ function lifted(t){if(!eFlag&&lastM!==null&&lastKeg>=0){var k=bk(t),r=hist[k]||(
 r.a=Math.round(calc(t).bars[NB-1]*100)/100;r.p=lastM;r.h=null;dirty[k]=1}
 eFlag=true;med=[]}
 function calc(t){var kn=bk(t),ks=[],x,i,r,min=null,pk=null,tap={},tot=0,first=0,bars=[],h=0,sess=0,sessL=0,real=false,gap=false,
-z0=G&&G.zaehl&&G.zaehl.ab>0?Math.floor(G.zaehl.ab/BUCKET):-1e9,zl=G&&G.zaehl?G.zaehl.l:0;
+z0=G&&G.zaehl&&G.zaehl.ab>0?Math.floor(G.zaehl.ab/BUCKET):-1e9,zl=G&&G.zaehl?G.zaehl.l:0,kegs=0;
 for(x in hist)if(+x>kn-72&&+x<=kn)ks.push(+x);
 ks.sort(function(a,b){return a-b});
 for(i=0;i<ks.length;i++){r=hist[ks[i]];if(!first&&ks[i]>=z0)first=ks[i];
@@ -1695,7 +1703,7 @@ x=0;if(r.a>0){x=r.a;if(min!==null&&r.p<min)min=r.p}
 else if(min!==null&&r.k===pk&&r.p!=null&&r.p<min){x=min-r.p;min=r.p}
 // sess: in welchem Abschnitt das jetzige Fass auf die Waage kam (real = wirklich gewechselt, nicht nur aeltester Eintrag).
 // Ein Fass, das nur kurz angehoben und wieder abgestellt wird (gleicher Stand wie vorher), ist kein neues Fass.
-if(min===null||r.l>min+5||(r.e&&r.l>min+1.5)){real=min!==null;sess=ks[i];sessL=r.h>r.l?r.h:r.l}
+if(min===null||r.l>min+5||(r.e&&r.l>min+1.5)){if(min!==null&&ks[i]>=z0)kegs++;real=min!==null;sess=ks[i];sessL=r.h>r.l?r.h:r.l}
 if(min===null||r.k!==pk||r.e||r.l>min+1.5)min=r.h>r.l?r.h:r.l;
 if(r.l<min){x+=min-r.l;min=r.l}
 if(ks[i]<z0)x=0;else if(ks[i]===z0)x=zl>0&&r.l<zl?zl-r.l:0;   // vor dem Nullsetzen nichts zaehlen
@@ -1703,7 +1711,7 @@ if(x>0){tap[ks[i]]=x;tot+=x;if(i>0&&ks[i]>kn-6&&ks[i]-ks[i-1]>1)gap=true}   // g
 pk=r.k}
 for(i=0;i<NB;i++)bars.push(tap[kn-NB+1+i]||0);
 for(i=0;i<6;i++)h+=tap[kn-i]||0;
-return{bars:bars,total:tot,first:first?first*BUCKET:0,hour:h,win:t-Math.max((kn-5)*BUCKET,first?first*BUCKET:t),kn:kn,sess:sess,sessL:sessL,real:real,gap:gap}}
+return{tap:tap,ks:ks,z0:z0,kegs:kegs,bars:bars,total:tot,first:first?first*BUCKET:0,hour:h,win:t-Math.max((kn-5)*BUCKET,first?first*BUCKET:t),kn:kn,sess:sess,sessL:sessL,real:real,gap:gap}}
 var cnt={};
 function count(id,to){var c=cnt[id]||(cnt[id]={v:0,t:-1,r:0});if(c.t===to)return;c.t=to;
 function st(){var d=c.t-c.v;if(Math.abs(d)<.5){c.v=c.t;c.r=0}else{c.v+=d*.14;c.r=requestAnimationFrame(st)}$(id).textContent=Math.round(c.v)}
@@ -2078,6 +2086,37 @@ return dput('grec',{h:GREC.h,keg:GREC.keg})}).then(function(){gRecDirty=false},f
 function setTpl(k){var i;G.tpl=k;for(i=0;i<GLIST.length;i++)G[GLIST[i]].on=TPL[k].on.indexOf(GLIST[i])>=0;GAME.reset();gSave()}
 function allReset(){var t=Date.now();G.zaehl={ab:t,l:Math.round(target*100)/100};G.neu={t:t};gSave();clearTimeout(gRecT);gRecDirty=false;GREC.h=0;GREC.keg=0;
 if(!demo&&cfg)dput('grec',{h:0,keg:0}).catch(function(){});GAME.reset();GAME.x.gl=0;GAME.x.pLast=-1;GAME.x.sWin=null;GAME.x.aRes=null;GAME.x.neu=t;GAME.recT=0;GAME.count=0;GAME.keep();stats()}
+// Statistik-Tafeln fuer "Nur Statistik" (alles aus dem Verlauf der Waage, ab dem letzten Nullsetzen)
+function statX(t,j){var s=calc(t),g=glass||.5,tap=s.tap,kn=s.kn,i,k,b,H={},keys=[],n,a,c,x,y,mx,best=null,lo=Math.max(s.z0,kn-71),cnt=function(q){return(tap[q]||0)/g},
+num=function(v){return Math.round(v)},card=function(key,title,big,sub){keys.push(key);H[key]='<h3><b>'+title+'</b></h3><div class="gf"><b>'+big+'</b></div><div class="gf2 sm"><span>'+sub+'</span></div>'},
+tot=s.total/g,start=s.first||0;
+// 1 Tempo: letzte 30 Minuten gegen die 30 Minuten davor, je Stunde
+a=cnt(kn)+cnt(kn-1)+cnt(kn-2);b=cnt(kn-3)+cnt(kn-4)+cnt(kn-5);
+var rate=num(a*2),pr=num(b*2),ar=rate>pr+1?'↑ mehr als in der halben Stunde davor':(rate<pr-1?'↓ weniger als in der halben Stunde davor':'gleichbleibend');
+card('st_tempo','Aktuelles Tempo',rate,'Bier pro Stunde · '+ar);
+// 2 Faesser heute
+var L=Math.round(s.total*10)/10;card('st_fass','Fässer heute',s.kegs+1,(s.kegs?s.kegs+(s.kegs===1?' Fass geleert, ':' Fässer geleert, ')+'1 läuft':'das 1. Fass läuft')+' · '+String(L).replace('.',',')+' Liter gezapft');
+// 3 Reicht das Fass? (Tempo der letzten Stunde)
+var lph=s.hour>0?s.hour*3600000/Math.max(600000,Math.min(3600000,s.win)):0,left=Math.max(0,shown);
+if(lph>.05&&left>0){var te=t+left/lph*3600000;card('st_reicht','Reicht das Fass?',te-t>8*3600000?'Ja':hhmm(te),te-t>8*3600000?'bei diesem Tempo noch viele Stunden':'Uhr reicht es bei diesem Tempo · neues Fass gegen '+hhmm(Math.max(t,te-20*60000))+' Uhr')}
+else card('st_reicht','Reicht das Fass?','–','Sobald gezapft wird, rechnet die Waage es aus');
+// 4 Stosszeit (10-Minuten-Abschnitt mit den meisten Bier)
+for(k=lo;k<=kn;k++){x=cnt(k);if(x>0.5&&(!best||x>best.v))best={k:k,v:x}}
+if(best)card('st_stoss','Stoßzeit des Abends',num(best.v),'Bier zwischen '+hhmm(best.k*BUCKET)+' und '+hhmm((best.k+1)*BUCKET)+' Uhr');
+// 5 Durchschnitt
+if(tot>=2&&start){var per=(t-start)/60000/tot;card('st_schnitt','Im Schnitt',per<1?'<1':num(per),(per<1.5?'Minute':'Minuten')+' zwischen zwei Bier · '+num(tot)+' Bier seit '+hhmm(start)+' Uhr')}
+// 6 Laengste Pause (nur Abschnitte mit Aufzeichnung, zwischen dem ersten und dem letzten Bier)
+var f1=null,l1=null,run=0,rs=0,bp=null;for(k=lo;k<=kn;k++)if(cnt(k)>0.4){if(f1===null)f1=k;l1=k}
+if(f1!==null)for(k=f1;k<=l1;k++){if(hist[k]&&cnt(k)<0.4){if(!run)rs=k;run++;if(!bp||run>bp.n)bp={n:run,a:rs,b:k+1}}else run=0}
+if(bp&&bp.n>=2)card('st_pause','Längste Durststrecke',bp.n*10,'Minuten ohne Bier ('+hhmm(bp.a*BUCKET)+'–'+hhmm(bp.b*BUCKET)+' Uhr)');
+// 7 Stundenuebersicht und 8 staerkste Stunde (volle Uhrzeit-Stunden)
+var hrs={},hl=[],hk;for(k=lo;k<=kn;k++){x=cnt(k);if(!x)continue;hk=new Date(k*BUCKET);hk.setMinutes(0,0,0);hk=hk.getTime();if(!hrs[hk]){hrs[hk]=0;hl.push(hk)}hrs[hk]+=x}
+hl.sort(function(p,q){return p-q});
+if(hl.length){var show=hl.slice(-5),hm2=1,bh=hl[0],r2='';for(i=0;i<hl.length;i++)if(hrs[hl[i]]>hrs[bh])bh=hl[i];for(i=0;i<show.length;i++)hm2=Math.max(hm2,hrs[show[i]]);
+for(i=0;i<show.length;i++)r2+='<div class="shr"><span>'+new Date(show[i]).getHours()+' Uhr</span><div class="rb"><i class="me" style="width:'+(hrs[show[i]]/hm2*100).toFixed(1)+'%"></i></div><b>'+num(hrs[show[i]])+'</b></div>';
+keys.push('st_std');H.st_std='<h3><b>Bier pro Stunde</b></h3><div class="gsh">'+r2+'</div>';
+if(hl.length>1)card('st_best','Stärkste Stunde',num(hrs[bh]),'Bier zwischen '+new Date(bh).getHours()+' und '+(new Date(bh).getHours()+1)%24+' Uhr')}
+return{keys:keys,html:H}}
 function anyWidget(){return G.ziel.on||G.fuss.on||G.rekord.on||G.tipp.on||G.prost.on||G.sprint.on||G.schaetz.on||G.abst.on}
 // Zeitfenster der QR-Spiele aus Uhrzeiten ("19:00"). Ueber Mitternacht geht es am naechsten Tag weiter.
 // ph: wait = vor dem Start, open = QR-Code sichtbar, closed = Annahme zu, done = ausgewertet (das Ergebnis bleibt 4 Stunden stehen)
@@ -2264,13 +2303,15 @@ if(G.ziel.on)w.push('ziel');if(G.fuss.on)w.push('fuss');if(G.rekord.on)w.push('r
 if(G.prost.on)w.push('prost');if(G.sprint.on&&X.sp.st==='run')w.push('sprint');
 if(S&&(S.ph!=='wait'||S.S-t<6*3600000))w.push('schaetz');if(A&&abOpts().length>1&&(A.ph!=='wait'||A.S-t<6*3600000))w.push('abst');
 if(X.p.st==='run')force='prost';else if(X.sp.st==='run')force='sprint';
+var SX=null;if(!w.length&&GLIST.every(function(q){return !G[q].on})){SX=statX(t,j);w=SX.keys}
 $('tvgame').hidden=!w.length;$('tvchart').className=w.length?'tvchart narrow':'tvchart';
 $('tvct').textContent=w.length?'Biere je 10 Minuten':'Gezapfte Biere je 10 Minuten';
 if(!w.length||!tvOn())return;
 k=w[this.wi%w.length];
 if(w.length>1&&Date.now()-this.wt>((k==='tipp'&&this.tipOpen)||((k==='schaetz'||k==='abst')&&((k==='schaetz'?S:A)||{}).ph==='open')?20000:9000)){this.wt=Date.now();this.wi++;k=w[this.wi%w.length]}
 if(force){k=force;for(i=0;i<w.length;i++)if(w[i]===force)this.wi=i}
-if(k==='ziel'){var fr=z.st==='run'?Math.max(0,(z.t1-t)/(z.t1-z.t0)):0;
+if(SX){h=SX.html[k]}
+else if(k==='ziel'){var fr=z.st==='run'?Math.max(0,(z.t1-t)/(z.t1-z.t0)):0;
 h='<h3><b>Rundenziel</b></h3><div class="gz"><svg viewBox="0 0 100 100"><circle class="r0" cx="50" cy="50" r="42"/><circle class="r1" cx="50" cy="50" r="42" stroke-dasharray="264" stroke-dashoffset="'+(264*(1-fr)).toFixed(1)+'"/></svg><div><b>'+(z.st==='run'?z.got:'–')+'</b><span>von '+(z.n||G.ziel.n)+'</span></div></div>';
 h+='<div class="gt">'+(z.st==='run'?'<p><b>'+mmss(z.t1-t)+'</b><span>Minuten bleiben</span></p><p><span>Ziel: '+z.n+' Bier in '+G.ziel.min+' Minuten</span></p>'
 :(z.st==='pause'?'<p><b>'+mmss(z.t1-t)+'</b><span>bis zur nächsten Runde</span></p>':'<p><span>Wartet auf ein Fass</span></p>'))+'</div>'}
@@ -2629,7 +2670,7 @@ var o={},k;for(k in HVD){var n=+k.slice(1);if(n>=A-1&&n<B)o[k]=HVD[k]}return o}
 // ---------- Neue Fassung der Seite von selbst laden ----------
 // Handys und Fernseher halten eine alte Seite sonst noch eine Weile im Zwischenspeicher fest. Die Seite fragt deshalb
 // beim Start (und danach alle 30 Minuten) am Zwischenspeicher vorbei nach, ob es eine neuere Fassung gibt, und laedt sie.
-var VER='e10.20261211173813';
+var VER='e10.20261211180614';
 function verCheck(){if(demo||!/^https?:/.test(location.protocol))return;
 fetch(location.pathname+'?frisch='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){
 var m=/var VER='([A-Za-z0-9._-]+)'/.exec(t);if(!m||m[1]===VER)return;
