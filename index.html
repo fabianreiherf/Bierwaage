@@ -1963,7 +1963,7 @@ function choose(t,f){clearInterval(pickT);prevEnd();try{localStorage.setItem(TKE
 var first=f||!$('dsgn').hidden;tvTheme=THEMES[t]?t:'verein';setTheme(themeWant(tvOn()));$('dsgn').hidden=true;tvPoke();
 if(theme==='verein'&&first)splash();adminTvStart()}
 var spT1=0,spT2=0;
-function splash(){var s=$('splash');clearTimeout(spT1);clearTimeout(spT2);s.className='splash';s.hidden=false;spT1=setTimeout(function(){s.className='splash out'},3600);spT2=setTimeout(function(){s.hidden=true},4300)}
+function splash(){if(tvOn()||FERN||/[?&]tv=1(&|$)/.test(Q)){$('splash').hidden=true;return}var s=$('splash');clearTimeout(spT1);clearTimeout(spT2);s.className='splash';s.hidden=false;spT1=setTimeout(function(){s.className='splash out'},3600);spT2=setTimeout(function(){s.hidden=true},4300)}
 (function(){var ps=$('dsgn').querySelectorAll('.pk'),i;for(i=0;i<ps.length;i++)ps[i].onclick=function(){choose(this.getAttribute('data-t'))};
 $('dsgn').addEventListener('keydown',function(e){var k=e.keyCode,a=document.activeElement,n=-1,j;
 for(j=0;j<ps.length;j++)if(ps[j]===a)n=j;
