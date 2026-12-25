@@ -2095,6 +2095,7 @@ tot=s.total/g,start=s.first||0;
 a=cnt(kn)+cnt(kn-1)+cnt(kn-2);b=cnt(kn-3)+cnt(kn-4)+cnt(kn-5);
 var rate=num(a*2),pr=num(b*2),ar=rate>pr+1?'↑ mehr als in der halben Stunde davor':(rate<pr-1?'↓ weniger als in der halben Stunde davor':'gleichbleibend');
 card('st_tempo','Aktuelles Tempo',rate,'Bier pro Stunde · '+ar);
+var LP=lastPour(t);if(LP){var ago=Math.max(0,Math.round((t-LP.t)/60000));var LE=Math.min(t,LP.t+BUCKET);card('st_letzt','Zuletzt gezapft',LP.x?hhmm((LP.t+LE)/2):hhmm(LP.t),LP.x?'Uhr ungefähr · zwischen '+hhmm(LP.t)+' und '+hhmm(LE)+' Uhr':'Uhr · '+(ago<1?'gerade eben':ago<90?'vor '+ago+(ago===1?' Minute':' Minuten'):'vor '+Math.round(ago/60)+' Stunden'))}
 // 2 Faesser heute
 var L=Math.round(s.total*10)/10;card('st_fass','Fässer heute',s.kegs+1,(s.kegs?s.kegs+(s.kegs===1?' Fass geleert, ':' Fässer geleert, ')+'1 läuft':'das 1. Fass läuft')+' · '+String(L).replace('.',',')+' Liter gezapft');
 // 3 Reicht das Fass? (Tempo der letzten Stunde)
@@ -2118,6 +2119,11 @@ for(i=0;i<show.length;i++)r2+='<div class="shr"><span>'+new Date(show[i]).getHou
 keys.push('st_std');H.st_std='<h3><b>Bier pro Stunde</b></h3><div class="gsh">'+r2+'</div>';
 if(hl.length>1)card('st_best','Stärkste Stunde',num(hrs[bh]),'Bier zwischen '+new Date(bh).getHours()+' und '+(new Date(bh).getHours()+1)%24+' Uhr')}
 return{keys:keys,html:H}}
+function lastPour(t){var s=calc(t),g=glass||.5,k,kb=null,lo=Math.max(s.z0,s.kn-71);
+for(k=s.kn;k>=lo;k--)if((s.tap[k]||0)/g>0.4){kb=k;break}
+var e=GAME.lbE&&GAME.lbE<=t&&(!G||!G.zaehl||GAME.lbE>=G.zaehl.ab)?GAME.lbE:0;
+if(e&&(kb===null||e>=kb*BUCKET))return{t:e,x:false};
+if(kb===null)return null;return{t:kb*BUCKET,x:true}}
 function anyWidget(){return G.ziel.on||G.fuss.on||G.rekord.on||G.tipp.on||G.prost.on||G.sprint.on||G.schaetz.on||G.abst.on}
 // Zeitfenster der QR-Spiele aus Uhrzeiten ("19:00"). Ueber Mitternacht geht es am naechsten Tag weiter.
 // ph: wait = vor dem Start, open = QR-Code sichtbar, closed = Annahme zu, done = ausgewertet (das Ergebnis bleibt 4 Stunden stehen)
@@ -2131,14 +2137,14 @@ function gUrl(x){return tipUrl()+'&g='+x}
 
 // ---------- Spiele: Ablauf (laeuft auf jedem Geraet, sichtbar in der TV-Ansicht) ----------
 var ETA_T=0,SKEY='bierwaage.spiel';
-var GAME={count:-1,seq:0,maxL:null,kn:0,times:[],lastBeer:0,q:[],busy:false,z:{st:'idle'},f:{st:'idle'},hour:0,recT:0,win:null,started:false,lowN:0,closeN:0,closed:'',jubMax:0,
+var GAME={count:-1,seq:0,maxL:null,kn:0,times:[],lastBeer:0,lbE:0,q:[],busy:false,z:{st:'idle'},f:{st:'idle'},hour:0,recT:0,win:null,started:false,lowN:0,closeN:0,closed:'',jubMax:0,
 tips:[],tipOpen:false,tipT:0,infoT:0,round:'',wi:0,wt:0,serT:0,kegT0:0,kegL0:0,sess:0,emptied:0,lastL:null,wasEmpty:false,
 x:{gl:0,p:{st:'idle'},pLast:-1,pSlot:-1,sp:{st:'idle'},sDone:'',aDone:'',sWin:null,aRes:null},gt:[],vt:[],gtR:'',vtR:'',gtT:0,gInfoT:0,gInfo:'',
 reset:function(){this.z={st:'idle'};this.f={st:'idle'};this.wi=0;this.x.p={st:'idle'};this.x.sp={st:'idle'};this.x.pSlot=-1;this.keep()},
 // Stand auf diesem Geraet merken, damit ein Neuladen die laufende Runde nicht verliert
-keep:function(){if(demo)return;try{localStorage.setItem(SKEY,JSON.stringify({t:Date.now(),z:this.z,f:this.f,seq:this.seq,lastBeer:this.lastBeer,serT:this.serT,kegT0:this.kegT0,kegL0:this.kegL0,sess:this.sess,emptied:this.emptied,recT:this.recT,win:this.win,closed:this.closed,jubMax:this.jubMax,x:this.x}))}catch(e){}},
+keep:function(){if(demo)return;try{localStorage.setItem(SKEY,JSON.stringify({t:Date.now(),z:this.z,f:this.f,seq:this.seq,lastBeer:this.lastBeer,lbE:this.lbE,serT:this.serT,kegT0:this.kegT0,kegL0:this.kegL0,sess:this.sess,emptied:this.emptied,recT:this.recT,win:this.win,closed:this.closed,jubMax:this.jubMax,x:this.x}))}catch(e){}},
 restore:function(){try{var o=JSON.parse(localStorage.getItem(SKEY)||'null');if(!o||!(Date.now()-o.t<3*3600000))return;
-if(o.z&&o.z.st)this.z=o.z;if(o.f&&o.f.st)this.f=o.f;this.seq=+o.seq||0;this.lastBeer=+o.lastBeer||0;this.serT=+o.serT||0;this.kegT0=+o.kegT0||0;this.kegL0=+o.kegL0||0;
+if(o.z&&o.z.st)this.z=o.z;if(o.f&&o.f.st)this.f=o.f;this.seq=+o.seq||0;this.lastBeer=+o.lastBeer||0;this.lbE=+o.lbE||0;this.serT=+o.serT||0;this.kegT0=+o.kegT0||0;this.kegL0=+o.kegL0||0;
 this.sess=+o.sess||0;this.emptied=+o.emptied||0;this.recT=+o.recT||0;if(o.win&&typeof o.win.n==='string')this.win={n:o.win.n.slice(0,18),t:+o.win.t||0};if(typeof o.closed==='string')this.closed=o.closed.slice(0,12);this.jubMax=+o.jubMax||0;
 var X=o.x,Y=this.x;if(X&&typeof X==='object'){Y.gl=+X.gl||0;if(X.p&&X.p.st)Y.p=X.p;Y.pLast=typeof X.pLast==='number'?X.pLast:-1;Y.pSlot=typeof X.pSlot==='number'?X.pSlot:-1;
 if(X.sp&&X.sp.st)Y.sp=X.sp;if(typeof X.sDone==='string')Y.sDone=X.sDone.slice(0,12);if(typeof X.aDone==='string')Y.aDone=X.aDone.slice(0,12);
@@ -2158,11 +2164,11 @@ this.count=n;this.times=[];                                  // erster Stand: oh
 for(i=0;i<NB;i++){k=Math.round(s.bars[i]/g);b0=(s.kn-NB+1+i)*BUCKET;for(j=0;j<k;j++)if(b0+(j+.5)/k*BUCKET<t)this.times.push(b0+(j+.5)/k*BUCKET)}
 if(!this.lastBeer||this.lastBeer>t)this.lastBeer=t;return}
 if(n>this.count){k=n-this.count;
-if(k>6){this.count=n;this.seq+=k;for(i=0;i<k;i++)this.times.push(t);this.lastBeer=t}   // grosser Sprung (z. B. nach einer Pause der Verbindung): nicht einzeln feiern
+if(k>6){this.count=n;this.seq+=k;for(i=0;i<k;i++)this.times.push(t);this.lastBeer=t;this.lbE=t}   // grosser Sprung (z. B. nach einer Pause der Verbindung): nicht einzeln feiern
 else for(i=0;i<k;i++){this.count++;this.beer(t)}
 if(this.times.length>400)this.times.splice(0,this.times.length-400);this.keep()}
 else if(n<this.count)this.count=n},                         // das 12-Stunden-Fenster der Statistik ist weitergewandert
-beer:function(t){var z=this.z,i,c=0,tv=tvOn();this.times.push(t);this.lastBeer=t;this.seq++;
+beer:function(t){var z=this.z,i,c=0,tv=tvOn();this.times.push(t);this.lastBeer=t;this.lbE=t;this.seq++;
 if(tv){fxClass('ev-beat',350);$('tvfl').hidden=true}
 if(G.ticker.on){if(tv)pop('Nr. '+this.count);
 for(i=this.times.length-1;i>=0&&t-this.times[i]<=G.ticker.smin*60000;i--)c++;
@@ -2509,13 +2515,16 @@ else{if(typeof v!=='string')continue;v=v.slice(0,+s[2].slice(1))}
 if(G[g][f]!==v){G[g][f]=v;ch=true}}if(ch){G.glueck.max=Math.round(G.glueck.max);G.sprint.n=Math.round(G.sprint.n);gSave()}fernOpt=''}
 function fernOptTick(){if(!FERN||demo||!cfg||!tvOn()||!can(3)||SIM||!gReady||Date.now()-fernOptT<4000)return;var o=optObj(),js=JSON.stringify(o);if(js===fernOpt)return;fernOptT=Date.now();
 o.t={'.sv':'timestamp'};dput('fern/'+FERN+'/opt',o).then(function(){fernOpt=js},function(){})}
+var fernLb='',fernLbT=0;
+function fernLbTick(){if(!can(1)||SIM||!gReady||Date.now()-fernLbT<5000)return;var p=lastPour(now()),o=p?{t:p.t,x:p.x}:{t:0,x:false},js=JSON.stringify(o);if(js===fernLb)return;fernLbT=Date.now();
+dput('fern/'+FERN+'/lb',o).then(function(){fernLb=js},function(){})}
 function fernTick(){if(!FERN||demo||!cfg||!tvOn()||fernBusy)return;fernOptTick();fernBusy=true;
 dget('fern/'+FERN+'/cmd').then(function(c){
 if(c&&typeof c.n==='number'){if(fernN===null)fernN=c.n;else if(c.n!==fernN){fernN=c.n;fernDo(String(c.k||''),String(c.v||''))}}
 else if(fernN===null)fernN=0;
 var st={scr:fernScr(),d:String(fixedDesign()||tvTheme).slice(0,12),fx:!!fixedDesign(),g:(TPL[G.tpl]?G.tpl:'x:'+parseInt(GLIST.map(function(k){return G[k].on?'1':'0'}).join(''),2).toString(16)).slice(0,12),ga:!!(can(3)&&!SIM&&gReady)},js=JSON.stringify(st);
 if(js===fernLast&&Date.now()-fernLastT<25000)return;
-st.t={'.sv':'timestamp'};return dput('fern/'+FERN+'/tv',st).then(function(){fernLast=js;fernLastT=Date.now()})})
+fernLbTick();st.t={'.sv':'timestamp'};return dput('fern/'+FERN+'/tv',st).then(function(){fernLast=js;fernLastT=Date.now()})})
 .catch(function(){}).then(function(){fernBusy=false})}
 if(FERN){document.documentElement.setAttribute('data-fern','1');$('fernqc').innerHTML=$('fernbc').innerHTML=qrSvg(fernUrl());setInterval(fernShow,400);setInterval(fernTick,1200)}
 // Vorfuehrung (?demo=1): mit der Vorlage "Vereinsfest", nichts wird gespeichert
@@ -2671,7 +2680,7 @@ var o={},k;for(k in HVD){var n=+k.slice(1);if(n>=A-1&&n<B)o[k]=HVD[k]}return o}
 // ---------- Neue Fassung der Seite von selbst laden ----------
 // Handys und Fernseher halten eine alte Seite sonst noch eine Weile im Zwischenspeicher fest. Die Seite fragt deshalb
 // beim Start (und danach alle 30 Minuten) am Zwischenspeicher vorbei nach, ob es eine neuere Fassung gibt, und laedt sie.
-var VER='e10.20261211213203';
+var VER='e10.20261225230851';
 function verCheck(){if(demo||!/^https?:/.test(location.protocol))return;
 fetch(location.pathname+'?frisch='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){
 var m=/var VER='([A-Za-z0-9._-]+)'/.exec(t);if(!m||m[1]===VER)return;

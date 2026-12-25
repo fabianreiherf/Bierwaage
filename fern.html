@@ -60,11 +60,12 @@ button:disabled{opacity:.45;cursor:default}
 #pbar .row{display:flex;gap:10px}#pbar button{border:0;border-radius:12px;padding:14px 10px;font:inherit;font-size:16px;font-weight:800;cursor:pointer}
 #ptake{flex:2;background:#ffc531;color:#141a3a}#pold{flex:1;background:rgba(255,255,255,.14);color:#fff}
 body.pv{padding-bottom:150px}
+.lb{margin:6px 0 0;font-size:15px;font-weight:600}
 footer{text-align:center;font-size:12px;color:#8a92a6;padding:18px 10px 26px}
 </style>
 </head>
 <body>
-<header><h1>📺 Bierwaage-TV</h1><p><span class="dot" id="dot"></span><span id="stat">Verbinde …</span></p></header>
+<header><h1>📺 Bierwaage-TV</h1><p><span class="dot" id="dot"></span><span id="stat">Verbinde …</span></p><p class="lb" id="lb" hidden></p></header>
 <main id="m">
 <div class="warn" id="warn" hidden></div>
 <div class="wait" id="wait" hidden><b id="waitb">Der Fernseher wartet auf deine Auswahl</b><span id="waits"></span><button type="button" id="go">Los geht's</button></div>
@@ -205,12 +206,17 @@ function draw(){var tv=ST.tv||{},i,h,t,cur=pend.d&&Date.now()-pend.dt<6000?pend.
  if($('owngo')){var ob=$('own').querySelectorAll('input');for(i=0;i<ob.length;i++)ob[i].onchange=function(){var k=+this.getAttribute('data-o');OWN=OWN.slice(0,k)+(this.checked?'1':'0')+OWN.slice(k+1)};
   $('owngo').onclick=function(){var v='c:'+OWN;OWN=null;pend.g=v;pend.gt=Date.now();send('games',v);$('gms').innerHTML='';draw()}}}
 function online(){return Date.now()-seen.at<75000}
-function status(){var on=online(),tv=ST.tv||{},pi=ST.pi||{};
+function hm(x){var d=new Date(x);return (d.getHours()<10?'0':'')+d.getHours()+':'+(d.getMinutes()<10?'0':'')+d.getMinutes()}
+function lastBeer(){var b=ST.lb,e=$('lb'),n=Date.now(),a;if(!b||!(b.t>0)){e.hidden=true;return}
+ if(b.x)e.textContent='🍺 Zuletzt gezapft: zwischen '+hm(b.t)+' und '+hm(Math.min(n,b.t+600000))+' Uhr';
+ else{a=Math.max(0,Math.round((n-b.t)/60000));e.textContent='🍺 Zuletzt gezapft: '+hm(b.t)+' Uhr ('+(a<1?'gerade eben':a<90?'vor '+a+' Min.':'vor '+Math.round(a/60)+' Std.')+')'}
+ e.hidden=false}
+function status(){var on=online(),tv=ST.tv||{},pi=ST.pi||{};lastBeer();
  $('dot').className='dot '+(seen.at?(on?'on':'off'):'');
  $('stat').textContent=!seen.at&&!ST.ok?'Verbinde …':on?(pi.s&&pi.s!=='online'&&(!tv.t||pi.t>tv.t+40000)?'Fernseher verbunden · Menü/Einrichtung offen':'Fernseher verbunden'):'Fernseher nicht erreichbar';
  if(ST.ok&&!on){$('warn').textContent='Der Fernseher meldet sich gerade nicht. Ist er eingeschaltet und mit dem Internet verbunden? Die Tasten funktionieren, sobald er wieder da ist.';$('warn').hidden=false}
  else if(on&&/meldet sich/.test($('warn').textContent))$('warn').hidden=true}
-function poll(){req('',{cache:'no-store'}).then(function(d){d=d||{};ST={ok:true,tv:d.tv||{},pi:d.pi||{},opt:d.opt||null};
+function poll(){req('',{cache:'no-store'}).then(function(d){d=d||{};ST={ok:true,tv:d.tv||{},pi:d.pi||{},opt:d.opt||null,lb:d.lb||null};
  var t=Math.max(+ST.tv.t||0,+ST.pi.t||0);
  if(t!==seen.t){if(seen.t||t>Date.now()-75000)seen.at=Date.now();seen.t=t}
  if(/Befehl/.test($('warn').textContent))$('warn').hidden=true;
@@ -239,7 +245,7 @@ document.addEventListener('dblclick',no,{passive:false})})();
 </script>
 <script>
 // Selbst-Aktualisierung: neue Version der Fernbedienung automatisch laden
-var FVER='f20261211174359';(function(){function chk(){fetch(location.pathname+'?frisch='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){
+var FVER='f20261225230753';(function(){function chk(){fetch(location.pathname+'?frisch='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){
 var m=/var FVER='([a-z0-9]+)'/.exec(t);if(!m||m[1]===FVER)return;if(location.search.indexOf('v='+m[1])>=0)return;if(document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;
 location.replace(location.pathname+'?v='+m[1]+location.hash)}).catch(function(){})}setTimeout(chk,2000);setInterval(chk,300000)})();
 </script>
