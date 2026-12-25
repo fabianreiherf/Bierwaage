@@ -261,6 +261,11 @@ box-shadow:0 1em 4em rgba(0,0,0,.5);transition:height .9s cubic-bezier(.2,.9,.3,
 @keyframes write{from{clip-path:inset(-10% 100% -10% 0);opacity:.4;transform:translateY(6px)}to{clip-path:inset(-10% -4% -10% 0);opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 /* ---------- Handy: Knoepfe, Produkt wiegen, Einstellungen ---------- */
+.zph{margin:18px 0 4px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;opacity:.7}
+.zpr{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--inline)}
+.zpr>span{display:flex;flex-direction:column}.zpr>span:last-child{text-align:right;align-items:flex-end}
+.zpr small{font-size:12px;opacity:.7}.zps>span:first-child{min-width:78px}
+.zps>i{flex:1;height:8px;border-radius:4px;background:var(--inline);overflow:hidden}.zps>i>i{display:block;height:100%;background:var(--acc);border-radius:4px}
 .hbtn{flex:none;margin-left:auto;width:46px;height:46px;padding:0;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.14);color:#fff;display:grid;place-items:center;cursor:pointer}
 .hbtn svg{width:24px;height:24px}
 .zp{align-self:flex-start;min-height:34px;padding:0 14px;border-radius:999px;border:1.5px solid var(--acc);background:var(--soft);color:var(--soft-ink);font:inherit;font-size:.82rem;font-weight:700;cursor:pointer}
@@ -1440,12 +1445,29 @@ h+=row('s9','PIN ändern','')+row('s10','Bild korrigieren','')+row('s11','Anzeig
 if(j.fw>=7)h+=row('s12','Design am Display der Waage',DNW[j.design]||'');
 if(hasTotal(j))h+=row('s13','Gesamtverbrauch',fmtT(j.total_l)+' L');
 if(j.fw>=9||demo)h+=row('s14','Verlauf','Abend bis Jahr');
+h+=row('s15','Zapf-Protokoll','wann und wie viel');
 h+='<p class="sp m">WLAN wechseln und Touch einrichten geht nur direkt am Display der Waage.</p>';
 sheet('Einstellungen',h);if(ok)note('',ok);
 on('s0',function(){tareFlow(0)});on('s1',function(){tareFlow(1)});on('s2',function(){tareFlow(2)});on('s3',function(){zapfFlow(1)});
 on('s4',zeroFlow);on('s5',function(){calFlow(1)});on('s6',soundView);on('s7',glassView);on('s8',brightView);on('s9',pinFlow);
 on('s10',function(){run('cmode',{},true,function(){note('','Die Anzeige zeigt jetzt die nächste Bildvariante.')})});
-on('s11',function(){run('rot',{},true,function(){note('','Die Anzeige ist gedreht.')})});if($('s12'))on('s12',designView);if($('s13'))on('s13',function(){totalView('')});if($('s14'))on('s14',function(){HV.off=0;histView()})}
+on('s11',function(){run('rot',{},true,function(){note('','Die Anzeige ist gedreht.')})});if($('s12'))on('s12',designView);if($('s13'))on('s13',function(){totalView('')});if($('s14'))on('s14',function(){HV.off=0;histView()});on('s15',pourView)}
+// Zapf-Protokoll: Zapfphasen (eine Pause ab 20 Minuten trennt sie) und die Stunden, aus dem Verlauf der letzten 12 Stunden
+function pourView(){var t=now(),s=calc(t),g=glass||.5,tap=s.tap,k,L,ph=[],cur=null,gap=0,lo=s.kn-71,tot=0,hrs={},hl=[],hk,i,h,mx=0,
+lit=function(v){return fmt(v,1)+' L'},gls=function(v){var n=Math.round(v/g);return n+(n===1?' Bier':' Bier')};
+for(k=lo;k<=s.kn;k++){L=tap[k]||0;if(L>=g*.4){tot+=L;if(!cur){cur={a:k,b:k,l:0};ph.push(cur)}cur.b=k;cur.l+=L;gap=0;
+hk=new Date(k*BUCKET);hk.setMinutes(0,0,0);hk=hk.getTime();if(!hrs[hk]){hrs[hk]=0;hl.push(hk)}hrs[hk]+=L}
+else if(cur&&++gap>=2)cur=null}
+h='<div class="sbig">Gezapft in den letzten 12 Stunden<b>'+lit(tot)+'</b></div><p class="sp m">'+gls(tot)+' à '+fmt(g,g<.3?2:1)+' L</p>';
+if(!ph.length)h+='<p class="sp">In den letzten 12 Stunden wurde nichts gezapft.</p>';
+else{h+='<h4 class="zph">Zapfphasen</h4>';
+for(i=ph.length-1;i>=0;i--){var p=ph[i],e=Math.min(t,(p.b+1)*BUCKET);
+h+='<div class="zpr"><span><b>'+hhmm(p.a*BUCKET)+' – '+hhmm(e)+' Uhr</b><small>'+Math.round((e-p.a*BUCKET)/60000)+' Minuten</small></span><span><b>'+lit(p.l)+'</b><small>'+gls(p.l)+'</small></span></div>'}
+h+='<h4 class="zph">Pro Stunde</h4>';hl.sort(function(a,b){return b-a});for(i=0;i<hl.length;i++)mx=Math.max(mx,hrs[hl[i]]);
+for(i=0;i<hl.length;i++){var hh=new Date(hl[i]).getHours();
+h+='<div class="zpr zps"><span>'+hh+'–'+(hh+1)%24+' Uhr</span><i><i style="width:'+(hrs[hl[i]]/mx*100).toFixed(1)+'%"></i></i><span><b>'+lit(hrs[hl[i]])+'</b><small>'+gls(hrs[hl[i]])+'</small></span></div>'}}
+h+='<p class="sp m">Die Waage merkt sich den Verlauf in 10-Minuten-Abschnitten für 12 Stunden. Ältere Tage findest du unter „Verlauf“.</p>';
+sheet('Zapf-Protokoll',h,home)}
 // Gesamtverbrauch: Stand, Beginn, auf 0 setzen (mit Rueckfrage). Die Waage zaehlt selbst; das Handy schickt nur den Befehl.
 function totalView(ok){var j=S||{};
 sheet('Gesamtverbrauch','<div class="sbig">Bisher<b id="tvl">'+fmtT(j.total_l)+' L</b></div>'
@@ -2680,7 +2702,7 @@ var o={},k;for(k in HVD){var n=+k.slice(1);if(n>=A-1&&n<B)o[k]=HVD[k]}return o}
 // ---------- Neue Fassung der Seite von selbst laden ----------
 // Handys und Fernseher halten eine alte Seite sonst noch eine Weile im Zwischenspeicher fest. Die Seite fragt deshalb
 // beim Start (und danach alle 30 Minuten) am Zwischenspeicher vorbei nach, ob es eine neuere Fassung gibt, und laedt sie.
-var VER='e10.20261225230851';
+var VER='e10.20261225231916';
 function verCheck(){if(demo||!/^https?:/.test(location.protocol))return;
 fetch(location.pathname+'?frisch='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){
 var m=/var VER='([A-Za-z0-9._-]+)'/.exec(t);if(!m||m[1]===VER)return;
