@@ -261,6 +261,7 @@ box-shadow:0 1em 4em rgba(0,0,0,.5);transition:height .9s cubic-bezier(.2,.9,.3,
 @keyframes write{from{clip-path:inset(-10% 100% -10% 0);opacity:.4;transform:translateY(6px)}to{clip-path:inset(-10% -4% -10% 0);opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 /* ---------- Handy: Knoepfe, Produkt wiegen, Einstellungen ---------- */
+.tot.lastp{margin-top:-10px}
 .zph{margin:18px 0 4px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;opacity:.7}
 .zpr{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--inline)}
 .zpr>span{display:flex;flex-direction:column}.zpr>span:last-child{text-align:right;align-items:flex-end}
@@ -1024,6 +1025,7 @@ html[data-theme="disco"] .bar i{background:linear-gradient(180deg,#ff3fa4,#8a3cf
       <div class="stat"><span class="k">Gewicht</span><b><span id="gross">0,0</span> kg</b><small>Fass leer: <span id="tare">0,0</span> kg<br><span id="zk"></span></small></div>
     </div>
     <div class="tot" id="tot" hidden>Gesamtverbrauch <b id="totl">0,0 L</b><span id="tots"></span></div>
+    <div class="tot lastp" id="lastp" hidden>Zuletzt gezapft <b id="lastpt"></b><span id="lastps"></span></div>
   </section>
   <section class="card" id="vgas" hidden>
     <div class="row"><span class="k">Gasflasche</span><span class="live"><span class="dot off" id="gdot"></span><span id="glivet">Verbinde …</span></span></div>
@@ -1771,7 +1773,11 @@ $('tvsince').textContent=s.first?'seit '+hhmm(s.first)+' Uhr':'';
 if(lastTotal>=0&&total>lastTotal){var e=$('tvt2');e.className='tvtile t2';void e.offsetWidth;e.className='tvtile t2 pop'}
 lastTotal=total;GAME.total(total,s);
 var eta='';ETA_T=0;if(warnOK&&s.win>=900000&&s.hour>.3&&target>.2){var ms=target/(s.hour/s.win);if(ms<864e5){eta='Fass leer ca. '+hhmm(t+ms)+' Uhr';ETA_T=demo?0:t+ms}}
-$('tveta').textContent=G.hints.eta?eta:'';fitNums()}
+$('tveta').textContent=G.hints.eta?eta:'';fitNums();lastLine(t)}
+function lastLine(t){var p=lastPour(t),e=$('lastp'),a,b;if(!e)return;if(!p){e.hidden=true;return}
+if(p.x){b=Math.min(t,p.t+BUCKET);$('lastpt').textContent='ca. '+hhmm((p.t+b)/2)+' Uhr';$('lastps').textContent='zwischen '+hhmm(p.t)+' und '+hhmm(b)+' Uhr'}
+else{a=Math.max(0,Math.round((t-p.t)/60000));$('lastpt').textContent=hhmm(p.t)+' Uhr';$('lastps').textContent=a<1?'gerade eben':a<90?'vor '+a+(a===1?' Minute':' Minuten'):'vor '+Math.round(a/60)+' Stunden'}
+e.hidden=false}
 function flush(){if(demo||!cfg)return;for(var x in dirty)(function(k){var r=hist[k];delete dirty[k];if(!r)return;
 dbf('hist/b'+k,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(r)})
 .then(function(q){if(!q.ok)throw 0}).catch(function(){dirty[k]=1})})(x)}
@@ -2720,7 +2726,7 @@ var o={},k;for(k in HVD){var n=+k.slice(1);if(n>=A-1&&n<B)o[k]=HVD[k]}return o}
 // ---------- Neue Fassung der Seite von selbst laden ----------
 // Handys und Fernseher halten eine alte Seite sonst noch eine Weile im Zwischenspeicher fest. Die Seite fragt deshalb
 // beim Start (und danach alle 30 Minuten) am Zwischenspeicher vorbei nach, ob es eine neuere Fassung gibt, und laedt sie.
-var VER='e10.20261225233033';
+var VER='e10.20261226115601';
 function verCheck(){if(demo||!/^https?:/.test(location.protocol))return;
 fetch(location.pathname+'?frisch='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){
 var m=/var VER='([A-Za-z0-9._-]+)'/.exec(t);if(!m||m[1]===VER)return;
